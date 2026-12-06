@@ -120,6 +120,12 @@ function demoBackend() {
     updatePhoto: async (id, p) => patch('photos', id, p),
     deletePhoto: async (p) => { localStorage.removeItem(K + 'photoFiles_' + p.id); remove('photos', p.id); },
 
+    addLeaf: async (v) => write('leaves', [...list('leaves'), { ...v, id: newId(), createdAt: Date.now() }]),
+    watchLeaves: (cb) => watch('leaves', () => cb(list('leaves').sort((a, b) => a.createdAt - b.createdAt))),
+    deleteLeaf: async (id) => remove('leaves', id),
+    addStar: async (v) => write('stars', [...list('stars'), { ...v, id: newId(), createdAt: Date.now() }]),
+    watchStars: (cb) => watch('stars', () => cb(list('stars').sort((a, b) => a.createdAt - b.createdAt))),
+    deleteStar: async (id) => remove('stars', id),
     addVote: async (v) => write('votes', [...list('votes'), { ...v, id: newId(), createdAt: Date.now() }]),
     watchVotes: (cb) => watch('votes', () => cb(list('votes'))),
     clearVotes: async () => write('votes', []),
@@ -249,6 +255,12 @@ async function firebaseBackend() {
       await b.commit();
     },
 
+    addLeaf: (v) => setDoc(doc(collection(db, 'leaves')), { name: v.name, color: v.color, createdAt: serverTimestamp() }),
+    watchLeaves: (cb) => live(collection(db, 'leaves'), (l) => cb(l.reverse())),
+    deleteLeaf: (id) => deleteDoc(doc(db, 'leaves', id)),
+    addStar: (v) => setDoc(doc(collection(db, 'stars')), { name: v.name, createdAt: serverTimestamp() }),
+    watchStars: (cb) => live(collection(db, 'stars'), (l) => cb(l.reverse())),
+    deleteStar: (id) => deleteDoc(doc(db, 'stars', id)),
     addVote: (v) => setDoc(doc(collection(db, 'votes')), { poll: v.poll | 0, option: v.option | 0, createdAt: serverTimestamp() }),
     watchVotes: (cb) => live(collection(db, 'votes'), cb),
     clearVotes: async () => { const snap = await fs.getDocs(collection(db, 'votes')); const b = writeBatch(db); snap.docs.slice(0, 450).forEach((d) => b.delete(d.ref)); await b.commit(); },

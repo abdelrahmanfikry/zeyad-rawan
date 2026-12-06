@@ -1,4 +1,4 @@
-import { api, DEMO, OFFLINE, makeImageVariants, normName, slugKey } from './api.js?v=12';
+import { api, DEMO, OFFLINE, makeImageVariants, normName, slugKey } from './api.js?v=13';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -54,6 +54,8 @@ function start() {
     api.watchQuiz((l) => { quizRes = l; renderQuizAdmin(); }),
     api.watchCapsules((l) => { capsules = l; renderFun(); }),
     api.watchSongs((l) => { songsA = l; renderFun(); }),
+    api.watchLeaves((l) => { leavesA = l; renderFun(); }),
+    api.watchStars((l) => { starsA = l; renderFun(); }),
     api.watchVotes((l) => { votesA = l; renderFun(); }),
     api.watchHearts((n) => { heartsA = n; renderFun(); }),
     api.watchOpens((l) => { opens = l; renderInvites(); renderOverview(); }),
@@ -306,6 +308,7 @@ const PANELS = [
       F('sparklesOn', 'جزيئات ذهبية في الغلاف', { type: 'switch' }),
       F('scratchOn', 'اخدش واكتشف الموعد', { type: 'switch', hint: 'التاريخ متغطي بطبقة دهب والضيف يخدشها بصباعه' }),
       F('heartsOn', 'قلوب لايف', { type: 'switch', hint: 'زرار قلب، كل ضغطة بتطير قلوب على شاشات كل الضيوف' }),
+      F('fireworksOn', 'ألعاب نارية 🎆', { type: 'switch', hint: 'بتنطلق لوحدها لحظة وصول العدّاد للصفر + زرار يطلقها في أي وقت' }),
       F('confettiOn', 'كونفيتي واحتفالية', { type: 'switch', hint: 'عند تأكيد الحضور، وإطلاق فانوس، وهز الموبايل' }), F('floralOn', 'الزخارف النباتية', { type: 'switch' }), F('shimmerOn', 'لمعة الأسماء', { type: 'switch' })]],
     ['صورة الغلاف', [{ custom: 'hero' }]],
     ['الموسيقى', [F('musicUrl', 'رابط ملف موسيقى (mp3)', { dir: 'ltr', type: 'url', hint: 'لينك مباشر لملف mp3 — بتشتغل لما الضيف يفتح الظرف، وفي زرار تشغيل/إيقاف' })]]
@@ -355,7 +358,9 @@ const LABELS = [
   ['since_engagement', 'فوق العدّاد بعد الخطوبة', 'مرّ على خطوبتنا', 'Engaged for'],
   ['started', 'بعد بدء الحفل', 'بدأ الحفل 🎉 نورتونا', 'The celebration has begun 🎉'], ['ended', 'بعد انتهاء الحفل', 'شكرًا لمشاركتنا أجمل ليلة 🤍', 'Thank you for celebrating with us 🤍']
 ];
-const SECTION_NAMES = { story: 'جملة الـ POV', couple: 'صور العروسين', event: 'تفاصيل الحفل والخريطة', program: 'برنامج الحفل', rsvp: 'تأكيد الحضور', messages: 'دفتر التهاني', photos: 'رفع الصور والمعرض', faq: 'الأسئلة الشائعة', seating: 'ابحث عن ترابيزتك', lovestory: 'قصة حبنا', live: 'البث المباشر', frame: 'إطار الصور', quiz: 'الكويز', sky: 'سما الأمنيات (فوانيس)', polls: 'تصويت لايف', songs: 'طلبات الأغاني', capsule: 'كبسولة الزمن', hunt: 'تحدي الصور', playlist: 'قايمة أغانينا' };
+// الأقسام الجديدة تتحط جنب الفوانيس لو الترتيب المحفوظ قديم
+const withNew = (o) => { const r = [...(o || [])]; let at = r.indexOf('sky'); for (const k of ['tree', 'stars']) if (!r.includes(k)) r.splice(at < 0 ? r.length : ++at, 0, k); else at = r.indexOf(k); return r; };
+const SECTION_NAMES = { story: 'جملة الـ POV', couple: 'صور العروسين', event: 'تفاصيل الحفل والخريطة', program: 'برنامج الحفل', rsvp: 'تأكيد الحضور', messages: 'دفتر التهاني', photos: 'رفع الصور والمعرض', faq: 'الأسئلة الشائعة', seating: 'ابحث عن ترابيزتك', lovestory: 'قصة حبنا', live: 'البث المباشر', frame: 'إطار الصور', quiz: 'الكويز', sky: 'سما الأمنيات (فوانيس)', tree: 'شجرة الحب 🌳', stars: 'سما النجوم ✨', polls: 'تصويت لايف', songs: 'طلبات الأغاني', capsule: 'كبسولة الزمن', hunt: 'تحدي الصور', playlist: 'قايمة أغانينا' };
 const ALL_FIELDS = PANELS.flatMap((p) => p[3].flatMap((g) => g[1])).filter((f) => f.k);
 
 let media = {}, couple = [], dirty = false, panel = 'info', secOrder = [], secHidden = new Set();
@@ -400,8 +405,8 @@ function customHtml(c) {
 }
 function renderSettings() {
   if (dirty) return; // متكتبش فوق تعديلات لسه متحفظتش
-  const all = ['story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'sky', 'messages', 'photos', 'frame', 'quiz', 'hunt', 'polls', 'songs', 'playlist', 'capsule', 'faq'];
-  secOrder = [...(S.sectionOrder || []), ...all].filter((v, i, a) => a.indexOf(v) === i && all.includes(v));
+  const all = ['story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'sky', 'tree', 'stars', 'messages', 'photos', 'frame', 'quiz', 'hunt', 'polls', 'songs', 'playlist', 'capsule', 'faq'];
+  secOrder = [...withNew(S.sectionOrder), ...all].filter((v, i, a) => a.indexOf(v) === i && all.includes(v));
   secHidden = new Set(S.sectionHidden || []);
   $('#settingsForm').innerHTML = `<nav class="subnav">${PANELS.map(([id, t, ic]) => `<button type="button" data-panel="${id}" class="${id === panel ? 'on' : ''}"><i class="${ic}"></i> ${t}</button>`).join('')}</nav>`
     + PANELS.map(([id, , , groups]) => `<div class="panel ${id === panel ? 'on' : ''}" data-panel="${id}">${groups.map(([title, fields]) =>
@@ -513,11 +518,11 @@ window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault()
 // ============================================================
 //  التفاعل: قلوب، تصويت، أغاني، كبسولة الزمن
 // ============================================================
-let capsules = [], songsA = [], votesA = [], heartsA = 0;
+let capsules = [], songsA = [], votesA = [], heartsA = 0, leavesA = [], starsA = [];
 function renderFun() {
   if (!$('#funStats')) return;
   const nf = new Intl.NumberFormat('ar-EG');
-  $('#funStats').innerHTML = [['fa-solid fa-heart', heartsA, 'قلب لايف'], ['fa-solid fa-square-poll-vertical', votesA.length, 'صوت'], ['fa-solid fa-music', songsA.length, 'طلب أغنية'], ['fa-solid fa-hourglass-half', capsules.length, 'كبسولة']]
+  $('#funStats').innerHTML = [['fa-solid fa-heart', heartsA, 'قلب لايف'], ['fa-solid fa-square-poll-vertical', votesA.length, 'صوت'], ['fa-solid fa-music', songsA.length, 'طلب أغنية'], ['fa-solid fa-hourglass-half', capsules.length, 'كبسولة'], ['fa-solid fa-tree', leavesA.length, 'قلب على الشجرة'], ['fa-solid fa-star', starsA.length, 'نجمة']]
     .map(([i, n, l]) => `<div class="stat"><i class="${i}"></i><b>${nf.format(n)}</b><small>${l}</small></div>`).join('');
   const polls = (S.pollsAr || '').split('\n').map((l) => l.split('|').map((x) => x.trim()).filter(Boolean)).filter((l) => l.length >= 3);
   $('#pollRes').innerHTML = polls.length ? polls.map(([q, ...o], pi) => {
@@ -525,12 +530,19 @@ function renderFun() {
     return `<div class="poll-a"><b>${esc(q)}</b>${o.map((x, oi) => { const n = pv.filter((v) => v.option === oi).length; return `<div class="bar-row"><span>${esc(x)}</span><div class="bar"><i style="width:${(n / tot) * 100}%;background:var(--gold)"></i></div><b>${n}</b></div>`; }).join('')}</div>`;
   }).join('') : '<p class="muted">مفيش أسئلة — ضيفها من الإعدادات ← الأقسام ← تصويت لايف</p>';
   $('#songA').innerHTML = songsA.length ? songsA.map((g) => `<li><i class="fa-solid fa-compact-disc"></i><span>${esc(g.song)}</span><small>${esc(g.name)} · ${when(g.createdAt)}</small><button class="icon del" data-sdel="${g.id}"><i class="fa-regular fa-trash-can"></i></button></li>`).join('') : '<li class="muted">لسه مفيش طلبات</li>';
+  $('#leafN').textContent = `— ${nf.format(leavesA.length)} قلب`;
+  $('#leafA').innerHTML = leavesA.length ? [...leavesA].reverse().map((l) => `<span><i class="dot" style="background:${esc(l.color || '#e0566a')}"></i>${esc(l.name)}<button data-lfdel="${l.id}" title="حذف"><i class="fa-solid fa-xmark"></i></button></span>`).join('') : '<p class="muted">لسه محدش علّق قلب</p>';
+  $('#starN').textContent = `— ${nf.format(starsA.length)} نجمة`;
+  $('#starA').innerHTML = starsA.length ? [...starsA].reverse().map((g) => `<span>✨ ${esc(g.name)}<button data-stdel="${g.id}" title="حذف"><i class="fa-solid fa-xmark"></i></button></span>`).join('') : '<p class="muted">لسه محدش نوّر نجمة</p>';
   $('#capA').innerHTML = capsules.length ? capsules.map((c) => `<article class="msg"><div class="msg-head"><b>${esc(c.name)}</b><small>${when(c.createdAt)}</small></div><p>${esc(c.text)}</p>
       <div class="msg-actions"><button class="icon del" data-cpdel="${c.id}"><i class="fa-regular fa-trash-can"></i></button></div></article>`).join('') : '<p class="muted">لسه محدش كتب كبسولة</p>';
 }
 document.addEventListener('click', async (e) => {
   const sd = e.target.closest('[data-sdel]'); const cd = e.target.closest('[data-cpdel]');
+  const lf = e.target.closest('[data-lfdel]'); const st = e.target.closest('[data-stdel]');
   try {
+    if (lf && confirm('حذف القلب من الشجرة؟')) await api.deleteLeaf(lf.dataset.lfdel);
+    if (st && confirm('حذف النجمة؟')) await api.deleteStar(st.dataset.stdel);
     if (sd && confirm('حذف الطلب؟')) await api.deleteSong(sd.dataset.sdel);
     if (cd && confirm('حذف الكبسولة نهائيًا؟')) await api.deleteCapsule(cd.dataset.cpdel);
   } catch (err) { fail(err); }

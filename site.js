@@ -1,4 +1,4 @@
-import { api, DEMO, OFFLINE, normName as nn } from './api.js?v=12';
+import { api, DEMO, OFFLINE, normName as nn } from './api.js?v=13';
 
 // ============================================================
 //  الترجمة (عربي / إنجليزي)
@@ -38,6 +38,8 @@ const T = {
     voice: 'صوتية', voices: 'صوتية', rec_hint: 'اضغط وسجّل تهنئتك بصوتك (لحد 30 ثانية)', rec_on: 'بيسجّل… اضغط تاني للإيقاف', rec_done: 'اسمع تسجيلك وابعته', err_voice: 'سجّل تهنئتك الأول', err_mic: 'مش قادرين نوصل للمايك — اسمح بالإذن', voice_msg: 'تهنئة صوتية',
     sky_kicker: 'كل أمنية فانوس', sky_title: 'سما الأمنيات', sky_lead: 'اكتب أمنيتك للعروسين وأطلقها فانوس في السما — واضغط على أي فانوس تقرا أمنيته', sky_ph: 'أمنيتك للعروسين…', sky_send: 'أطلق الفانوس', sky_sent: 'فانوسك طار في السما 🏮', sky_err: 'اكتب أمنيتك الأول',
     cap_kicker: 'رسالة للمستقبل', cap_title: 'كبسولة الزمن', cap_lead: 'اكتب رسالة متقفلة للعروسين — مش هيقروها غير يوم {d} 🤍', cap_ph: 'اكتب رسالة هيقروها العروسين بعد سنة…', cap_send: 'اقفل الكبسولة', cap_done: 'اتقفلت كبسولتك 🤍', cap_done_text: 'هتتفتح يوم {d}. شكرًا إنك جزء من حكايتهم.', cap_err: 'اكتب رسالتك الأول',
+    tree_kicker: 'علّق قلبك', tree_title: 'شجرة الحب', tree_lead: 'كل ضيف بيعلّق قلب على شجرة العروسين — اختار لونك وسيب اسمك', tree_add: 'علّق قلبي', tree_count: '{n} قلب على الشجرة', tree_done: 'قلبك اتعلّق على الشجرة 💗',
+    st_kicker: 'نوّر نجمتك', st_title: 'سما النجوم', st_add: 'نوّر نجمة', st_lead: '{n} نجمة منوّرة — كل نجمة بتكمّل رسمة العروسين في السما', st_lead0: 'كل ضيف بينوّر نجمة، والنجوم بترسم حروف العروسين في السما ✨', st_done: 'نجمتك نوّرت في السما ✨',
     weather: 'الطقس المتوقع', hunt_kicker: 'تحدي الليلة', hunt_title: 'تحدي الصور 📸', hunt_lead: 'خلّص المهام دي وصوّرها — كل صورة بتروح لمعرض الحفل على طول', hunt_done: '{d} من {n} مهام', hunt_all: 'خلّصت التحدي كله 🏆', pl_kicker: 'موسيقانا', pl_title: 'قايمة أغانينا',
     poll_kicker: 'تصويت لايف', poll_title: 'رأيك يهمنا 😄', votes_n: '{n} صوت', song_kicker: 'للدي جي', song_title: 'اطلب أغنيتك', song_lead: 'عاوز تسمع أغنية معيّنة في الحفل؟ اكتبها وهتوصل للدي جي', song_ph: 'اسم الأغنية والمطرب…', song_send: 'ابعت الطلب', song_sent: 'طلبك وصل للدي جي 🎶', song_err: 'اكتب اسم الأغنية',
     scratch_hint: 'اخدش هنا ✨ واكتشف الموعد', hearts_sent: 'وصّلت حبك 💗',
@@ -78,6 +80,8 @@ const T = {
     voice: 'Voice', voices: 'Voice', rec_hint: 'Tap and record your wishes (up to 30s)', rec_on: 'Recording… tap again to stop', rec_done: 'Listen and send', err_voice: 'Record your wishes first', err_mic: "Couldn't access the microphone", voice_msg: 'Voice wishes',
     sky_kicker: 'Every wish is a lantern', sky_title: 'Sky of Wishes', sky_lead: 'Write a wish and release it as a lantern — tap any lantern to read it', sky_ph: 'Your wish for the couple…', sky_send: 'Release lantern', sky_sent: 'Your lantern is flying 🏮', sky_err: 'Write your wish first',
     cap_kicker: 'A letter to the future', cap_title: 'Time Capsule', cap_lead: "Write a sealed note — they'll only open it on {d} 🤍", cap_ph: "Write a note they'll read in a year…", cap_send: 'Seal the capsule', cap_done: 'Your capsule is sealed 🤍', cap_done_text: "It opens on {d}. Thank you for being part of their story.", cap_err: 'Write your note first',
+    tree_kicker: 'Hang your heart', tree_title: 'The Love Tree', tree_lead: 'Every guest hangs a heart on the couple\'s tree — pick a colour and leave your name', tree_add: 'Hang my heart', tree_count: '{n} hearts on the tree', tree_done: 'Your heart is on the tree 💗',
+    st_kicker: 'Light your star', st_title: 'Our Constellation', st_add: 'Light a star', st_lead: '{n} stars shining — each one completes the couple\'s initials in the sky', st_lead0: 'Every guest lights a star, and together they draw the couple\'s initials ✨', st_done: 'Your star is shining ✨',
     weather: 'Forecast', hunt_kicker: "Tonight's challenge", hunt_title: 'Photo Hunt 📸', hunt_lead: 'Complete these shots — every photo goes straight to the gallery', hunt_done: '{d} of {n} done', hunt_all: 'Challenge complete 🏆', pl_kicker: 'Our music', pl_title: 'Our Playlist',
     poll_kicker: 'Live poll', poll_title: 'Cast Your Vote 😄', votes_n: '{n} votes', song_kicker: 'For the DJ', song_title: 'Request a Song', song_lead: 'Want to hear a song at the party? Send it to the DJ', song_ph: 'Song and artist…', song_send: 'Send request', song_sent: 'Sent to the DJ 🎶', song_err: 'Write the song name',
     scratch_hint: 'Scratch here ✨ to reveal the date', hearts_sent: 'Love sent 💗',
@@ -174,9 +178,11 @@ function applyTheme() {
 
 // ---------------- ترتيب وإظهار الأقسام ----------------
 const NAV_FOR = { event: 'event', rsvp: 'rsvp', messages: 'messages', photos: 'photos' };
+// الأقسام الجديدة تتحط جنب الفوانيس لو الترتيب المحفوظ قديم
+const withNew = (o) => { const r = [...(o || [])]; let at = r.indexOf('sky'); for (const k of ['tree', 'stars']) if (!r.includes(k)) r.splice(at < 0 ? r.length : ++at, 0, k); else at = r.indexOf(k); return r; };
 function applySections() {
   const footer = $('.footer');
-  let order = [...(S.sectionOrder || []), 'story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'sky', 'messages', 'photos', 'frame', 'quiz', 'hunt', 'polls', 'songs', 'playlist', 'capsule', 'faq']
+  let order = [...withNew(S.sectionOrder), 'story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'sky', 'tree', 'stars', 'messages', 'photos', 'frame', 'quiz', 'hunt', 'polls', 'songs', 'playlist', 'capsule', 'faq']
     .filter((v, i, a) => a.indexOf(v) === i);
   const hidden = new Set(S.sectionHidden || []);
   // وضع يوم الحفل: الصور والتهاني والترابيزة فوق، والحضور بيختفي
@@ -245,6 +251,8 @@ function render() {
   renderCapsuleText();
   renderPolls();
   renderHunt();
+  $('#fwBtn').hidden = S.fireworksOn === false;
+  renderStarsLead();
   renderPlaylist();
   loadWeather();
   $('#heartBtn').hidden = S.heartsOn === false;
@@ -393,6 +401,7 @@ function renderProgram() {
 }
 
 // ---------------- العداد ----------------
+let lastLive = null;
 function tick() {
   const ev = eventTime();
   if (!ev) return;
@@ -403,6 +412,8 @@ function tick() {
   $('#countdown').hidden = !!live;
   $('#cdLabel').hidden = !!live;
   $('#countdownDone').hidden = !live;
+  if (live && lastLive === false) { fireworks(9000); celebrate(); }
+  lastLive = live;
   if (live) { $('#countdownDone').textContent = t('started'); return; }
   // الهدف: الخطوبة لو لسه، وبعدها الفرح لو متحدد، وبعد كده عدّاد تصاعدي
   let target, key, up = false;
@@ -1193,6 +1204,223 @@ function renderPolls() {
 }
 
 // ============================================================
+//  أدوات رسم مشتركة
+// ============================================================
+const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t2 = Math.imul(seed ^ (seed >>> 15), 1 | seed); t2 = (t2 + Math.imul(t2 ^ (t2 >>> 7), 61 | t2)) ^ t2; return ((t2 ^ (t2 >>> 14)) >>> 0) / 4294967296; };
+function heartPath(c, x, y, s) {
+  c.beginPath(); c.moveTo(x, y + s * 0.3);
+  c.bezierCurveTo(x - s * 0.55, y - s * 0.15, x - s * 0.35, y - s * 0.62, x, y - s * 0.32);
+  c.bezierCurveTo(x + s * 0.35, y - s * 0.62, x + s * 0.55, y - s * 0.15, x, y + s * 0.3);
+  c.closePath();
+}
+const onScreen = (el, cb) => new IntersectionObserver(([e]) => cb(e.isIntersecting)).observe(el);
+
+// ============================================================
+//  شجرة الحب
+// ============================================================
+const TREE_COLORS = ['#e0566a', '#f29bb0', '#c9a86a', '#b06ab3', '#e88a4f', '#6aa5c9'];
+let leaves = [], treeDirty = true, treeVis = false, treeColor = TREE_COLORS[0], treeSlots = [], treeImg = null, tW = 0, tH = 0, treeNew = new Map();
+const tc = $('#treeCanvas'), tctx = tc.getContext('2d');
+$('#treeColors').innerHTML = TREE_COLORS.map((c, i) => `<button type="button" style="background:${c}" data-c="${c}" class="${i ? '' : 'on'}" aria-label="${c}"></button>`).join('');
+$('#treeColors').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; treeColor = b.dataset.c; $$('#treeColors button').forEach((x) => x.classList.toggle('on', x === b)); });
+$('#treeName').value = localStorage.getItem('zr_name') || GUEST || '';
+function buildTree() {
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  tW = tc.clientWidth; tH = tc.clientHeight; if (!tW) return;
+  tc.width = tW * dpr; tc.height = tH * dpr; tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const off = document.createElement('canvas'); off.width = tW * dpr; off.height = tH * dpr;
+  const o = off.getContext('2d'); o.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const R = rng(20251107); const slots = [];
+  const ink = getComputedStyle(document.body).getPropertyValue('--ink').trim() || '#2b2520';
+  o.strokeStyle = ink; o.lineCap = 'round';
+  const branch = (x, y, len, ang, w, d) => {
+    const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
+    o.lineWidth = w; o.globalAlpha = 0.85;
+    o.beginPath(); o.moveTo(x, y); o.quadraticCurveTo((x + x2) / 2 + (R() - 0.5) * len * 0.25, (y + y2) / 2, x2, y2); o.stroke();
+    if (d <= 3) for (let k = 0; k < 4; k++) { const t2 = 0.3 + R() * 0.7; slots.push([x + (x2 - x) * t2 + (R() - 0.5) * 26, y + (y2 - y) * t2 + (R() - 0.5) * 26]); }
+    if (d === 0) return;
+    const n = d > 5 ? 2 : 2 + (R() > 0.6 ? 1 : 0);
+    for (let i = 0; i < n; i++) branch(x2, y2, len * (0.68 + R() * 0.12), ang + (i - (n - 1) / 2) * (0.42 + R() * 0.25) + (R() - 0.5) * 0.2, Math.max(0.8, w * 0.68), d - 1);
+  };
+  const base = Math.min(tW, tH * 1.2);
+  branch(tW / 2, tH * 0.98, base * 0.2, -Math.PI / 2, base * 0.035, 8);
+  o.globalAlpha = 0.35; o.fillStyle = ink; o.beginPath(); o.ellipse(tW / 2, tH * 0.985, base * 0.18, 6, 0, 0, Math.PI * 2); o.fill();
+  treeImg = off;
+  const R2 = rng(7); treeSlots = slots.filter(([x, y]) => y < tH * 0.8).map((p) => [R2(), p]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  treeDirty = true;
+}
+function renderTreeCount() { $('#treeCount').textContent = leaves.length ? t('tree_count', { n: new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en').format(leaves.length) }) : ''; }
+function treeLoop(tm) {
+  requestAnimationFrame(treeLoop);
+  if (!treeVis || !treeImg) return;
+  tctx.clearRect(0, 0, tW, tH);
+  tctx.drawImage(treeImg, 0, 0, tW, tH);
+  const n = leaves.length;
+  if (!n) { for (let i = 0; i < 18; i++) { const [x, y] = treeSlots[i * 7 % treeSlots.length] || [0, 0]; tctx.globalAlpha = 0.25 + 0.15 * Math.sin(tm / 600 + i); heartPath(tctx, x, y, 12); tctx.strokeStyle = '#c9a86a'; tctx.lineWidth = 1.2; tctx.stroke(); } tctx.globalAlpha = 1; return; }
+  leaves.forEach((l, i) => {
+    const slot = treeSlots[i % treeSlots.length]; if (!slot) return;
+    const ring = Math.floor(i / treeSlots.length);
+    const sway = Math.sin(tm / 900 + i * 1.7) * 2;
+    const born = treeNew.get(l.id); let sc = 1;
+    if (born) { const k = Math.min(1, (tm - born) / 700); sc = k < 1 ? 0.2 + 1.25 * Math.sin(k * Math.PI / 2) - 0.25 * k : 1; if (k >= 1) treeNew.delete(l.id); }
+    const sz = (n > 150 ? 11 : n > 60 ? 14 : 17) * sc * (1 - ring * 0.15);
+    const x = slot[0] + sway + ring * 6, y = slot[1] + ring * 6;
+    tctx.save(); tctx.translate(x, y); tctx.rotate(Math.sin(i) * 0.4);
+    heartPath(tctx, 0, 0, sz); tctx.fillStyle = l.color || '#e0566a'; tctx.globalAlpha = 0.92; tctx.fill();
+    tctx.restore(); l._x = x; l._y = y; l._r = sz;
+  });
+  tctx.globalAlpha = 1;
+}
+onScreen(tc, (v) => { treeVis = v; if (v && !tW) buildTree(); });
+addEventListener('resize', () => { if (tW) buildTree(); });
+requestAnimationFrame(treeLoop);
+tc.addEventListener('click', (e) => {
+  const r = tc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const hit = [...leaves].reverse().find((l) => l._x != null && Math.hypot(l._x - x, l._y - y) < l._r + 6);
+  const tip = $('#treeTip');
+  if (!hit) { tip.hidden = true; return; }
+  tip.textContent = hit.name; tip.style.left = hit._x + 'px'; tip.style.top = hit._y + 'px'; tip.hidden = false;
+  clearTimeout(tip._t); tip._t = setTimeout(() => (tip.hidden = true), 2500);
+});
+$('#treeAdd').addEventListener('click', async () => {
+  const name = $('#treeName').value.trim();
+  if (!name) { $('#treeName').focus(); return toast(t('err_name'), true); }
+  const btn = $('#treeAdd'); btn.disabled = true;
+  try {
+    const before = new Set(leaves.map((l) => l.id));
+    await api.addLeaf({ name, color: treeColor });
+    localStorage.setItem('zr_name', name);
+    setTimeout(() => leaves.forEach((l) => { if (!before.has(l.id)) treeNew.set(l.id, performance.now()); }), 50);
+    toast(t('tree_done')); celebrate(false);
+  } catch (err) { console.error(err); toast(errMsg(err), true); }
+  btn.disabled = false;
+});
+
+// ============================================================
+//  سما النجوم — النجوم بترسم حروف العروسين
+// ============================================================
+let gstars = [], shapePts = [], bgStars = [], sW = 0, sH = 0, starsVis = false, starNew = new Map();
+const scv = $('#starsCanvas'), sc2 = scv.getContext('2d');
+function buildStars() {
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  sW = scv.clientWidth; sH = scv.clientHeight; if (!sW) return;
+  scv.width = sW * dpr; scv.height = sH * dpr; sc2.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const space = $('.stars-space').getBoundingClientRect(), top = space.top - scv.getBoundingClientRect().top;
+  const boxW = Math.min(sW * 0.9, 760), boxH = space.height;
+  const off = document.createElement('canvas'); off.width = Math.round(boxW); off.height = Math.round(boxH);
+  const o = off.getContext('2d');
+  const txt = `${(S.groomEn || 'Z')[0]} ♥ ${(S.brideEn || 'R')[0]}`;
+  let fs = boxH * 0.95; o.font = `700 ${fs}px Georgia, serif`;
+  while (o.measureText(txt).width > boxW * 0.95 && fs > 20) { fs -= 4; o.font = `700 ${fs}px Georgia, serif`; }
+  o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText(txt, boxW / 2, boxH / 2);
+  const data = o.getImageData(0, 0, off.width, off.height).data;
+  const step = Math.max(9, Math.round(boxW / 46)); const pts = [];
+  for (let y = 0; y < off.height; y += step) for (let x = 0; x < off.width; x += step) if (data[(y * off.width + x) * 4 + 3] > 128) pts.push([x + (sW - boxW) / 2, y + top]);
+  const R = rng(14); shapePts = pts.map((p) => [R(), p]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const R3 = rng(99); bgStars = Array.from({ length: Math.round(sW * sH / 3500) }, () => ({ x: R3() * sW, y: R3() * sH, r: R3() * 1.1 + 0.2, p: R3() * 6.3 }));
+  layoutStars();
+}
+function layoutStars() {
+  if (!sW) return;
+  const R = rng(5);
+  gstars.forEach((g, i) => {
+    if (i < shapePts.length) { [g.tx, g.ty] = shapePts[i]; g.onShape = true; }
+    else { g.tx = R() * sW; g.ty = R() * sH * 0.9; g.onShape = false; }
+    if (g.x == null) { const fresh = starNew.has(g.id); g.x = fresh ? sW / 2 : g.tx; g.y = fresh ? sH + 20 : g.ty; }
+  });
+}
+function renderStarsLead() {
+  const n = gstars.length;
+  $('#starsLead').textContent = n ? t('st_lead', { n: new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en').format(n) }) : t('st_lead0');
+}
+function starsLoop(tm) {
+  requestAnimationFrame(starsLoop);
+  if (!starsVis || !sW) return;
+  sc2.clearRect(0, 0, sW, sH);
+  for (const b of bgStars) { sc2.globalAlpha = 0.3 + 0.3 * Math.sin(tm / 1100 + b.p); sc2.fillStyle = '#fff'; sc2.fillRect(b.x, b.y, b.r, b.r); }
+  sc2.fillStyle = '#9fb4ff';
+  shapePts.forEach(([x, y], i) => { if (i >= gstars.length) { sc2.globalAlpha = 0.1 + 0.05 * Math.sin(tm / 900 + i); sc2.beginPath(); sc2.arc(x, y, 1.6, 0, 6.3); sc2.fill(); } });
+  const on = gstars.filter((g) => g.onShape);
+  sc2.strokeStyle = 'rgba(188,208,255,.22)'; sc2.lineWidth = 0.8;
+  for (let i = 0; i < on.length; i++) for (let j = i + 1; j < Math.min(on.length, i + 40); j++) {
+    const a = on[i], b = on[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (d < 34) { sc2.globalAlpha = 1 - d / 34; sc2.beginPath(); sc2.moveTo(a.x, a.y); sc2.lineTo(b.x, b.y); sc2.stroke(); }
+  }
+  for (const g of gstars) {
+    g.x += (g.tx - g.x) * 0.04; g.y += (g.ty - g.y) * 0.04;
+    const tw = 0.75 + 0.25 * Math.sin(tm / 500 + g.tx);
+    const gr = sc2.createRadialGradient(g.x, g.y, 0, g.x, g.y, 10);
+    gr.addColorStop(0, `rgba(255,255,255,${tw})`); gr.addColorStop(0.3, `rgba(190,210,255,${0.5 * tw})`); gr.addColorStop(1, 'rgba(160,190,255,0)');
+    sc2.globalAlpha = 1; sc2.fillStyle = gr; sc2.beginPath(); sc2.arc(g.x, g.y, 10, 0, 6.3); sc2.fill();
+  }
+  sc2.globalAlpha = 1;
+}
+onScreen(scv, (v) => { starsVis = v; if (v && !sW) buildStars(); });
+addEventListener('resize', () => { if (sW) { gstars.forEach((g) => { g.x = null; }); buildStars(); } });
+requestAnimationFrame(starsLoop);
+$('#stars').addEventListener('click', (e) => {
+  if (e.target.closest('.stars-form')) return;
+  const r = scv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const hit = gstars.find((g) => Math.hypot(g.x - x, g.y - y) < 12);
+  const tip = $('#starTip');
+  if (!hit) { tip.hidden = true; return; }
+  const cr = $('#stars .container').getBoundingClientRect();
+  tip.textContent = '✨ ' + hit.name; tip.style.left = (e.clientX - cr.left) + 'px'; tip.style.top = (e.clientY - cr.top) + 'px'; tip.hidden = false;
+  clearTimeout(tip._t); tip._t = setTimeout(() => (tip.hidden = true), 2500);
+});
+$('#starName').value = localStorage.getItem('zr_name') || GUEST || '';
+$('#starAdd').addEventListener('click', async () => {
+  const name = $('#starName').value.trim();
+  if (!name) { $('#starName').focus(); return toast(t('err_name'), true); }
+  const btn = $('#starAdd'); btn.disabled = true;
+  try {
+    const before = new Set(gstars.map((g) => g.id));
+    await api.addStar({ name });
+    localStorage.setItem('zr_name', name);
+    setTimeout(() => gstars.forEach((g) => { if (!before.has(g.id)) { g.x = sW / 2; g.y = sH + 20; } }), 30);
+    toast(t('st_done'));
+  } catch (err) { console.error(err); toast(errMsg(err), true); }
+  btn.disabled = false;
+});
+
+// ============================================================
+//  ألعاب نارية
+// ============================================================
+const fwc = $('#fireworks'), fx = fwc.getContext('2d');
+let fwParts = [], fwRockets = [], fwUntil = 0, fwRunning = false;
+function fireworks(ms = 6000) {
+  if (S.fireworksOn === false || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  fwUntil = performance.now() + ms; fwc.hidden = false;
+  const dpr = Math.min(2, devicePixelRatio || 1); fwc.width = innerWidth * dpr; fwc.height = innerHeight * dpr; fx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!fwRunning) { fwRunning = true; requestAnimationFrame(fwLoop); }
+}
+const FW_COLORS = ['#ffd27a', '#ff6b8b', '#9fd3ff', '#c9a86a', '#ffffff', '#b98cff'];
+function fwLoop(tm) {
+  const W = innerWidth, H = innerHeight;
+  if (tm < fwUntil && Math.random() < 0.06) fwRockets.push({ x: W * (0.15 + Math.random() * 0.7), y: H, vy: -(8 + Math.random() * 4), ty: H * (0.15 + Math.random() * 0.3), c: FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)] });
+  fx.globalCompositeOperation = 'destination-out'; fx.fillStyle = 'rgba(0,0,0,.22)'; fx.fillRect(0, 0, W, H);
+  fx.globalCompositeOperation = 'lighter';
+  fwRockets = fwRockets.filter((r) => {
+    r.y += r.vy; r.vy *= 0.985; fx.fillStyle = r.c; fx.fillRect(r.x, r.y, 2, 6);
+    if (r.y <= r.ty || r.vy > -1.5) {
+      const n = 70 + Math.floor(Math.random() * 40);
+      for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, sp = 1.5 + Math.random() * 3.5; fwParts.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c: r.c }); }
+      return false;
+    }
+    return true;
+  });
+  fwParts = fwParts.filter((p) => {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.045; p.vx *= 0.985; p.life -= 0.012;
+    fx.globalAlpha = Math.max(0, p.life); fx.fillStyle = p.c; fx.beginPath(); fx.arc(p.x, p.y, 1.8, 0, 6.3); fx.fill();
+    return p.life > 0;
+  });
+  fx.globalAlpha = 1;
+  if (tm < fwUntil || fwParts.length || fwRockets.length) requestAnimationFrame(fwLoop);
+  else { fwRunning = false; fx.clearRect(0, 0, W, H); fwc.hidden = true; }
+}
+$('#fwBtn').addEventListener('click', () => fireworks(5000));
+
+// ============================================================
 //  طقس يوم الحفل (Open-Meteo — مجاني ومن غير مفتاح)
 // ============================================================
 let wxKey = '';
@@ -1355,6 +1583,8 @@ api.watchSettings((s) => { S = s; render(); decideIntro(); updSticky(); });
 api.watchCouple((list) => { couple = list; renderCouple(); updateHeroImages(); });
 api.watchHearts(onHearts);
 api.watchVotes((l) => { votes = l; renderPolls(); });
+api.watchLeaves((l) => { leaves = l; treeDirty = true; renderTreeCount(); });
+api.watchStars((l) => { gstars = l; layoutStars(); renderStarsLead(); });
 api.watchSongs((l) => { songs = l; renderSongs(); });
 api.watchQuiz((list) => { leaders = list; renderLeaders(); });
 if (GUEST && !sessionStorage.getItem('zr_tracked')) { sessionStorage.setItem('zr_tracked', '1'); api.trackOpen(GUEST).catch(() => {}); }

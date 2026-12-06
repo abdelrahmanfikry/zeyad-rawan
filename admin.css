@@ -236,3 +236,8 @@ select { width: auto; }
 .poll-a { display: grid; gap: 8px; margin-bottom: 14px; }
 .song-a li { grid-template-columns: auto 1fr auto auto; }
 .song-a li small { color: var(--muted); }
+
+.chips-a { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips-a span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px 6px 12px; border-radius: 999px; background: var(--paper, #fff); border: 1px solid var(--line, #e6dccb); font-size: .9rem; }
+.chips-a span i.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.chips-a button { border: 0; background: none; color: #b44; cursor: pointer; padding: 2px 4px; }

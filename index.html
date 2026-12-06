@@ -17,7 +17,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="site.css?v=12">
+  <link rel="stylesheet" href="site.css?v=13">
 </head>
 <body class="locked">
   <!-- ================= INTRO (ظرف الدعوة) ================= -->
@@ -50,6 +50,7 @@
 
   <div class="floaters">
     <button class="fab fab-heart" id="heartBtn" hidden aria-label="Send love"><i class="fa-solid fa-heart"></i><b id="heartCount">0</b></button>
+    <button class="fab fab-fw" id="fwBtn" hidden aria-label="Fireworks">🎆</button>
     <button class="fab" id="musicBtn" hidden aria-label="Music"><i class="fa-solid fa-music"></i><span class="eq"><i></i><i></i><i></i></span></button>
     <a class="fab fab-wa" id="waContact" hidden target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
   </div>
@@ -288,6 +289,41 @@
         <button class="btn btn-gold" id="skySend"><i class="fa-solid fa-fire-flame-curved"></i> <span data-i18n="sky_send">أطلق الفانوس</span></button>
       </div>
       <div class="sky-card" id="skyCard" hidden><p id="skyCardText"></p><b id="skyCardName"></b></div>
+    </div>
+  </section>
+
+  <!-- ================= LOVE TREE ================= -->
+  <section id="tree" class="section section-tree">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Love Tree">
+        <p class="kicker" data-i18n="tree_kicker">علّق قلبك</p>
+        <h2 data-i18n="tree_title">شجرة الحب</h2>
+        <p class="lead" data-i18n="tree_lead">كل ضيف بيعلّق قلب على شجرة العروسين — اختار لونك وسيب اسمك</p>
+      </header>
+      <div class="tree-stage reveal"><canvas id="treeCanvas"></canvas><div class="tree-tip" id="treeTip" hidden></div><div class="tree-count" id="treeCount"></div></div>
+      <div class="tree-form">
+        <div class="tree-colors" id="treeColors"></div>
+        <input id="treeName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <button class="btn btn-gold" id="treeAdd"><i class="fa-solid fa-heart"></i> <span data-i18n="tree_add">علّق قلبي</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONSTELLATION ================= -->
+  <section id="stars" class="section section-stars">
+    <canvas class="stars-canvas" id="starsCanvas"></canvas>
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Our Stars">
+        <p class="kicker" data-i18n="st_kicker">نوّر نجمتك</p>
+        <h2 data-i18n="st_title">سما النجوم</h2>
+        <p class="lead" id="starsLead"></p>
+      </header>
+      <div class="stars-space"></div>
+      <div class="stars-form">
+        <input id="starName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <button class="btn btn-gold" id="starAdd"><i class="fa-solid fa-star"></i> <span data-i18n="st_add">نوّر نجمة</span></button>
+      </div>
+      <div class="star-tip" id="starTip" hidden></div>
     </div>
   </section>
 
@@ -535,6 +571,7 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <canvas class="fireworks" id="fireworks" hidden></canvas>
 
   <!-- زخرفة نباتية (بتتكرر في أركان الغلاف) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -555,6 +592,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
-  <script type="module" src="site.js?v=12"></script>
+  <script type="module" src="site.js?v=13"></script>
 </body>
 </html>

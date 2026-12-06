@@ -840,3 +840,30 @@ body.tpl-ivory .song-list li { background: var(--paper); }
 /* قايمة الأغاني */
 .playlist-frame { border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
 .playlist-frame iframe { width: 100%; height: 420px; border: 0; display: block; }
+
+/* شجرة الحب */
+.section-tree { background: radial-gradient(90% 70% at 50% 100%, #f1e6d6, var(--ivory) 70%); }
+.tree-stage { position: relative; max-width: 760px; margin: 0 auto; aspect-ratio: 1 / .82; }
+.tree-stage canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+.tree-tip, .star-tip { position: absolute; transform: translate(-50%, -130%); background: var(--ink); color: var(--ivory); padding: 6px 12px; border-radius: 999px; font-size: .85rem; white-space: nowrap; pointer-events: none; z-index: 3; }
+.star-tip { position: absolute; }
+.tree-count { position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%); font-family: var(--f-script); color: var(--gold-deep); font-size: 1.6rem; white-space: nowrap; }
+.tree-form, .stars-form { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; margin-top: 18px; }
+.tree-form input, .stars-form input { flex: 0 1 240px; padding: 13px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); }
+.tree-colors { display: flex; gap: 8px; }
+.tree-colors button { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); transition: transform .2s; }
+.tree-colors button.on { transform: scale(1.2); box-shadow: 0 0 0 2px var(--gold); }
+/* سما النجوم */
+.section-stars { position: relative; overflow: hidden; background: radial-gradient(120% 80% at 50% 30%, #1b2140 0%, #0b0e1f 60%, #05060d 100%); color: #eef1ff; }
+.stars-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.section-stars .container { position: relative; z-index: 2; pointer-events: none; }
+.section-stars .section-head h2, .section-stars .lead { color: #eef1ff; }
+.section-stars .kicker { color: #bcd0ff; }
+.section-stars .section-head[data-ghost]::before { -webkit-text-stroke-color: rgba(188,208,255,.14); }
+.stars-space { height: clamp(260px, 42vw, 420px); }
+.stars-form { pointer-events: auto; }
+.stars-form input { background: rgba(255,255,255,.07); border-color: rgba(188,208,255,.3); color: #fff; }
+.stars-form .btn-gold { background: linear-gradient(135deg, #e6ecff, #a9bcff); color: #141a36; }
+/* ألعاب نارية */
+.fireworks { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 450; pointer-events: none; }
+.fab-fw { font-size: 1.4rem; background: #1a1530; border-color: rgba(255,201,120,.4); }
