@@ -27,7 +27,9 @@ const T = {
     msg_sent: 'وصلت تهنئتك 🤍 شكرًا لمشاركتنا فرحتنا', msg_pending: 'وصلت تهنئتك 🤍 هتظهر بعد مراجعتها',
     up_done: 'تم رفع {n} صورة 🤍', up_pending: 'تم رفع {n} صورة — هتظهر بعد المراجعة', up_too_many: 'الحد الأقصى 20 صورة في المرة',
     not_image: 'ملف مش صورة', copied: 'تم نسخ الرابط', started: 'بدأ الحفل 🎉 نورتونا', ended: 'شكرًا لمشاركتنا أجمل ليلة 🤍',
-    share_text: 'دعوة خطوبة {g} و {b} 🤍', photo_by: 'صورة من {name}'
+    share_text: 'دعوة خطوبة {g} و {b} 🤍', photo_by: 'صورة من {name}',
+    intro_sub: 'يتشرفان بدعوتكم لحفل خطوبتهما', intro_hint: 'اضغط على الختم لفتح الدعوة', dear: 'إلى {name} العزيز', dear_hero: 'أهلًا {name} 🤍',
+    prog_kicker: 'ليلتنا', prog_title: 'برنامج الحفل'
   },
   en: {
     demo: 'Demo mode — data is saved on this device until Firebase is connected',
@@ -52,12 +54,15 @@ const T = {
     msg_sent: 'Your wishes were sent 🤍 Thank you!', msg_pending: 'Sent 🤍 It will appear after review',
     up_done: '{n} photo(s) uploaded 🤍', up_pending: '{n} photo(s) uploaded — visible after review', up_too_many: 'Max 20 photos at once',
     not_image: 'Not an image', copied: 'Link copied', started: 'The celebration has begun 🎉', ended: 'Thank you for celebrating with us 🤍',
-    share_text: "{g} & {b}'s engagement 🤍", photo_by: 'Photo by {name}'
+    share_text: "{g} & {b}'s engagement 🤍", photo_by: 'Photo by {name}',
+    intro_sub: 'request the pleasure of your company', intro_hint: 'Tap the seal to open your invitation', dear: 'Dear {name}', dear_hero: 'Welcome, {name} 🤍',
+    prog_kicker: 'Our night', prog_title: 'The Programme'
   }
 };
 
 let lang = localStorage.getItem('zr_lang') || 'ar';
 let S = {};               // الإعدادات الحالية
+const GUEST = (new URLSearchParams(location.search).get('to') || '').trim().slice(0, 40);
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const t = (k, vars = {}) => (T[lang][k] || T.ar[k] || k).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
@@ -112,12 +117,18 @@ function render() {
     monogram: `${g[0] || ''}&${b[0] || ''}`,
     tagline: L('tagline'), pov: L('pov'), brideName: lang === 'ar' ? S.brideAr : S.brideEn,
     venue: L('venue'), address: L('address'), dressCode: L('dressCode'), hashtag: S.hashtag || '',
-    dateLong: ev ? fmt(ev, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + fmt(ev, { hour: 'numeric', minute: '2-digit' }) : '',
+    dateLong: ev ? fmt(ev, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (lang === 'ar' ? ' \u200f— ' : ' · ') + fmt(ev, { hour: 'numeric', minute: '2-digit' }) : '',
     dateOnly: ev ? fmt(ev, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '',
-    timeOnly: ev ? fmt(ev, { hour: 'numeric', minute: '2-digit' }) : ''
+    timeOnly: ev ? fmt(ev, { hour: 'numeric', minute: '2-digit' }) : '',
+    dateShort: ev ? fmt(ev, { day: 'numeric', month: 'long' }) : ''
   };
   $$('[data-bind]').forEach((el) => { el.textContent = values[el.dataset.bind] ?? ''; });
   $('#dressCard').hidden = !values.dressCode;
+  renderProgram();
+  if (GUEST) {
+    $('#introTo').textContent = t('dear', { name: GUEST }); $('#introTo').hidden = false;
+    $('#heroTo').textContent = t('dear_hero', { name: GUEST }); $('#heroTo').hidden = false;
+  }
   document.title = `${g} & ${b} · Engagement`;
 
   // الخريطة والروابط
@@ -151,6 +162,18 @@ const siteUrl = () => (location.protocol.startsWith('http') && !/localhost|127\.
   ? location.origin + location.pathname.replace(/index\.html$/, '')
   : S.siteUrl || location.href.split('#')[0]);
 
+// ---------------- برنامج الحفل ----------------
+function renderProgram() {
+  const lines = (L('program') || '').split('\n').map((l) => l.split('|').map((x) => x.trim())).filter((l) => l[0]);
+  $('#program').hidden = !lines.length;
+  $('#timeline').replaceChildren(...lines.map(([time, text], i) => {
+    const li = document.createElement('li'); li.className = 'reveal in'; li.style.setProperty('--i', i);
+    const tm = document.createElement('time'); tm.textContent = text ? time : '';
+    const sp = document.createElement('span'); sp.textContent = text || time;
+    li.append(tm, sp); return li;
+  }));
+}
+
 // ---------------- العداد ----------------
 function tick() {
   const ev = eventTime();
@@ -161,10 +184,11 @@ function tick() {
   $('#countdownDone').hidden = !done;
   if (done) { $('#countdownDone').textContent = d > -12 * 3600e3 ? t('started') : t('ended'); return; }
   const pad = (n) => String(n).padStart(2, '0');
-  $('#cdD').textContent = pad(Math.floor(d / 864e5));
-  $('#cdH').textContent = pad(Math.floor((d % 864e5) / 36e5));
-  $('#cdM').textContent = pad(Math.floor((d % 36e5) / 6e4));
-  $('#cdS').textContent = pad(Math.floor((d % 6e4) / 1e3));
+  const set = (id, v) => { const el = $(id); if (el.textContent !== v) { el.textContent = v; el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); } };
+  set('#cdD', pad(Math.floor(d / 864e5)));
+  set('#cdH', pad(Math.floor((d % 864e5) / 36e5)));
+  set('#cdM', pad(Math.floor((d % 36e5) / 6e4)));
+  set('#cdS', pad(Math.floor((d % 6e4) / 1e3)));
 }
 setInterval(tick, 1000);
 
@@ -278,8 +302,9 @@ $('#emojiRow').addEventListener('click', (e) => {
   ta.setRangeText(b.textContent, s, ta.selectionEnd ?? s, 'end'); ta.focus(); ta.dispatchEvent(new Event('input'));
 });
 $('#msgText').addEventListener('input', (e) => { $('#msgCount').textContent = e.target.value.length; });
-$('#msgName').value = localStorage.getItem('zr_name') || '';
-$('#uploaderName').value = localStorage.getItem('zr_name') || '';
+$('#msgName').value = localStorage.getItem('zr_name') || GUEST;
+$('#uploaderName').value = localStorage.getItem('zr_name') || GUEST;
+if (GUEST) rsvpForm.name.value = GUEST;
 
 $('#msgSend').addEventListener('click', async () => {
   const name = $('#msgName').value.trim();
@@ -465,6 +490,56 @@ const spy = new IntersectionObserver((es) => es.forEach((e) => {
 }), { rootMargin: '-45% 0px -50% 0px' });
 $$('section[id]').forEach((s) => spy.observe(s));
 $('#year').textContent = new Date().getFullYear();
+
+// ============================================================
+//  دعوة باسم الضيف (?to=الاسم) + ظرف الافتتاح
+// ============================================================
+function reveal() {
+  document.body.classList.remove('locked'); document.body.classList.add('ready');
+  startSparkles();
+}
+const intro = $('#intro');
+if (sessionStorage.getItem('zr_opened') || location.hash.length > 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  intro.remove(); reveal();
+} else {
+  const open = () => {
+    intro.classList.add('open'); sessionStorage.setItem('zr_opened', '1');
+    setTimeout(() => { intro.classList.add('gone'); reveal(); }, 1700);
+    setTimeout(() => intro.remove(), 2800);
+  };
+  $('#openInvite').addEventListener('click', open);
+  $('#envelope').addEventListener('click', open);
+}
+
+// جزيئات ذهبية خفيفة في الغلاف
+function startSparkles() {
+  const c = $('#sparkles'); if (!c || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ctx = c.getContext('2d'); let w, h, dpr = Math.min(2, devicePixelRatio || 1);
+  const size = () => { w = c.clientWidth; h = c.clientHeight; c.width = w * dpr; c.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); addEventListener('resize', size);
+  const N = Math.round(Math.min(70, w / 18));
+  const ps = Array.from({ length: N }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.6 + .3, v: Math.random() * .25 + .05, p: Math.random() * 6.28 }));
+  let visible = true;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(c);
+  (function loop(tm) {
+    requestAnimationFrame(loop); if (!visible) return;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of ps) {
+      p.y -= p.v; p.x += Math.sin(tm / 2000 + p.p) * .15;
+      if (p.y < -5) { p.y = h + 5; p.x = Math.random() * w; }
+      const a = .35 + .35 * Math.sin(tm / 700 + p.p);
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28);
+      ctx.fillStyle = `rgba(222,190,128,${a})`; ctx.shadowColor = 'rgba(222,190,128,.8)'; ctx.shadowBlur = 6; ctx.fill();
+    }
+  })(0);
+}
+
+// شريط "أكّد حضورك" على الموبايل: يظهر بعد الغلاف ويختفي عند قسم الحضور
+const heroEl = $('#home'), rsvpEl = $('#rsvp');
+let pastHero = false, atRsvp = false;
+const updSticky = () => $('#stickyCta').classList.toggle('show', pastHero && !atRsvp && !!S.rsvpOpen);
+new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; updSticky(); }, { threshold: .1 }).observe(heroEl);
+new IntersectionObserver(([e]) => { atRsvp = e.isIntersecting; updSticky(); }, { threshold: .05 }).observe(rsvpEl);
 
 // ============================================================
 //  تشغيل

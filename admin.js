@@ -282,6 +282,8 @@ const SCHEMA = [
   ['الموعد والمكان', [['eventDate', 'تاريخ ووقت الحفل (بتوقيت القاهرة)', '', 'datetime-local'], ['mapQuery', 'البحث في الخريطة', '', '', 'اكتب اسم القاعة زي ما بيظهر في Google Maps'],
     ['venueAr', 'اسم المكان (عربي)'], ['venueEn', 'Venue (English)', 'ltr'], ['addressAr', 'العنوان (عربي)'], ['addressEn', 'Address (English)', 'ltr'],
     ['dressCodeAr', 'الدريس كود (عربي) — اختياري'], ['dressCodeEn', 'Dress code (English) — optional', 'ltr']]],
+  ['برنامج الحفل', [['programAr', 'البرنامج (عربي) — كل سطر: الوقت | الفقرة', '', 'area', 'مثال: 20:00 | دخول العروسين — سيبه فاضي لو مش عاوز القسم يظهر'],
+    ['programEn', 'Programme (English) — time | item', 'ltr', 'area']]],
   ['الروابط', [['instagram', 'حساب إنستجرام (من غير @)', 'ltr'], ['hashtag', 'الهاشتاج', 'ltr'], ['siteUrl', 'رابط الموقع (للـ QR)', 'ltr', 'url']]]
 ];
 const SWITCHES = [
@@ -295,7 +297,7 @@ function renderSettings() {
   if (dirty) return; // متكتبش فوق تعديلات لسه متحفظتش
   $('#settingsForm').innerHTML = SCHEMA.map(([title, fields]) => `<fieldset><legend>${title}</legend><div class="fgrid">${fields.map(([k, label, dir, type, hint]) => `
       <label class="f ${type === 'area' ? 'wide' : ''}"><span>${label}</span>
-      ${type === 'area' ? `<textarea name="${k}" rows="2" ${dir ? `dir="${dir}"` : ''}>${esc(S[k])}</textarea>`
+ ${type === 'area' ? `<textarea name="${k}" rows="${k.startsWith('program') ? 6 : 2}" ${dir ? `dir="${dir}"` : ''}>${esc(S[k])}</textarea>`
         : `<input name="${k}" type="${type || 'text'}" value="${esc(S[k])}" ${dir ? `dir="${dir}"` : ''}>`}
       ${hint ? `<small>${hint}</small>` : ''}</label>`).join('')}</div></fieldset>`).join('')
     + `<fieldset><legend>التحكم</legend>${SWITCHES.map(([k, l, h]) => `<label class="switch"><div>${l}${h ? `<small>${h}</small>` : ''}</div><input type="checkbox" name="${k}" ${S[k] ? 'checked' : ''}></label>`).join('')}</fieldset>`
@@ -346,6 +348,21 @@ function renderShare() {
     $('#waText').value = `بكل الحب ندعوكم لحضور خطوبة ${S.groomAr} و ${S.brideAr} 🤍\n📅 ${d}\n📍 ${S.venueAr} — ${S.addressAr}\n\nأكّد حضورك واكتب تهنئتك من هنا:\n${site}`;
   }
 }
+// روابط دعوة شخصية: كل ضيف يفتح الدعوة باسمه
+$('#inviteNames').addEventListener('input', renderInvites);
+function renderInvites() {
+  const names = $('#inviteNames').value.split('\n').map((n) => n.trim()).filter(Boolean).slice(0, 200);
+  $('#inviteList').innerHTML = names.map((n) => {
+    const url = siteURL() + '?to=' + encodeURIComponent(n);
+    const msg = encodeURIComponent(`${n}، بكل الحب ندعوك لحضور خطوبة ${S.groomAr} و ${S.brideAr} 🤍\n${url}`);
+    return `<li><b>${esc(n)}</b><span class="mono-url">${esc(url)}</span>
+      <a class="icon" href="https://wa.me/?text=${msg}" target="_blank" title="واتساب"><i class="fa-brands fa-whatsapp"></i></a>
+      <button class="icon" data-url="${esc(url)}" title="نسخ"><i class="fa-regular fa-copy"></i></button></li>`;
+  }).join('');
+}
+$('#inviteList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-url]'); if (b) navigator.clipboard?.writeText(b.dataset.url).then(() => toast('اتنسخ ✓'));
+});
 $('#waText').addEventListener('input', (e) => { e.target.dataset.edited = '1'; });
 $('#waSend').addEventListener('click', () => window.open(`https://wa.me/?text=${encodeURIComponent($('#waText').value)}`, '_blank'));
 document.addEventListener('click', (e) => {

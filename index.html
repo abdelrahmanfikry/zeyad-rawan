@@ -16,7 +16,31 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="site.css">
 </head>
-<body>
+<body class="locked">
+  <!-- ================= INTRO (ظرف الدعوة) ================= -->
+  <div class="intro" id="intro" role="dialog" aria-label="Invitation">
+    <div class="intro-glow"></div>
+    <div class="envelope" id="envelope">
+      <div class="env-back"></div>
+      <div class="env-card">
+        <p class="env-to" id="introTo" hidden></p>
+        <p class="env-names"><span data-bind="groomEn">Zeyad</span> <i>&amp;</i> <span data-bind="brideEn">Rawan</span></p>
+        <p class="env-sub" data-i18n="intro_sub">يتشرفان بدعوتكم</p>
+      </div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <button class="seal" id="openInvite" aria-label="Open">
+        <span data-bind="monogram">Z&amp;R</span>
+      </button>
+    </div>
+    <p class="intro-hint" data-i18n="intro_hint">اضغط على الختم لفتح الدعوة</p>
+  </div>
+
+  <div class="sticky-cta" id="stickyCta">
+    <span data-bind="dateShort"></span>
+    <a href="#rsvp" class="btn btn-gold" data-i18n="cta_rsvp">أكّد حضورك</a>
+  </div>
+
   <div class="demo-banner" id="demoBanner" hidden>
     <i class="fa-solid fa-flask"></i> <span data-i18n="demo">وضع تجريبي — البيانات محفوظة على جهازك فقط لحين ربط Firebase</span>
   </div>
@@ -40,7 +64,11 @@
   <!-- ================= HERO ================= -->
   <section id="home" class="hero">
     <div class="hero-bg" id="heroBg"></div>
+    <canvas class="sparkles" id="sparkles" aria-hidden="true"></canvas>
+    <svg class="floral floral-tl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral"/></svg>
+    <svg class="floral floral-br" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral"/></svg>
     <div class="hero-inner">
+      <p class="hero-to" id="heroTo" hidden></p>
       <p class="eyebrow">SAVE THE DATE</p>
       <h1 class="names-en">
         <span data-bind="groomEn">Zeyad</span>
@@ -121,6 +149,17 @@
           <iframe id="mapFrame" title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= PROGRAM ================= -->
+  <section id="program" class="section section-program" hidden>
+    <div class="container narrow">
+      <header class="section-head reveal">
+        <p class="kicker" data-i18n="prog_kicker">ليلتنا</p>
+        <h2 data-i18n="prog_title">برنامج الحفل</h2>
+      </header>
+      <ol class="timeline" id="timeline"></ol>
     </div>
   </section>
 
@@ -273,6 +312,23 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- زخرفة نباتية (بتتكرر في أركان الغلاف) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="floral" viewBox="0 0 220 220">
+      <g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+        <path class="draw" d="M4 216 C 40 150, 70 110, 130 70 S 200 20, 216 4"/>
+        <path class="draw" d="M40 160 C 30 140, 34 120, 52 110 C 56 130, 52 148, 40 160 Z"/>
+        <path class="draw" d="M64 128 C 70 106, 86 96, 104 98 C 98 116, 84 126, 64 128 Z"/>
+        <path class="draw" d="M96 96 C 96 74, 108 60, 126 56 C 126 76, 114 90, 96 96 Z"/>
+        <path class="draw" d="M134 66 C 146 50, 164 46, 178 52 C 168 66, 152 70, 134 66 Z"/>
+        <path class="draw" d="M70 140 C 92 146, 108 160, 112 178 C 92 174, 78 160, 70 140 Z"/>
+        <path class="draw" d="M118 84 C 140 88, 156 100, 160 118 C 140 114, 126 102, 118 84 Z"/>
+        <circle class="draw" cx="182" cy="34" r="8"/><circle class="draw" cx="182" cy="34" r="3"/>
+        <circle class="draw" cx="26" cy="186" r="6"/>
+      </g>
+    </symbol>
+  </svg>
 
   <script type="module" src="site.js"></script>
 </body>

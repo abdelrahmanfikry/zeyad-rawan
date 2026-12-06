@@ -34,6 +34,8 @@ export const DEFAULT_SETTINGS = {
   addressAr: "طلخا، المنصورة، مصر",
   addressEn: "Talkha, Mansoura, Egypt",
   mapQuery: "Diva Garden Hall Talkha",
+  programAr: "19:00 | استقبال الضيوف\n20:00 | دخول العروسين\n20:30 | لبس الدبل\n21:30 | العشاء\n22:30 | الرقصة الأولى والتصوير",
+  programEn: "19:00 | Guests arrival\n20:00 | Couple's entrance\n20:30 | Ring ceremony\n21:30 | Dinner\n22:30 | First dance & photos",
   dressCodeAr: "",
   dressCodeEn: "",
   instagram: "rawannamr",
