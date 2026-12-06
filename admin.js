@@ -1,4 +1,4 @@
-import { api, DEMO, makeImageVariants } from './api.js';
+import { api, DEMO, makeImageVariants } from './api.js?v=3';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
