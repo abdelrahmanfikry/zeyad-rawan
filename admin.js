@@ -1,4 +1,4 @@
-import { api, DEMO, OFFLINE, makeImageVariants, normName, slugKey } from './api.js?v=10';
+import { api, DEMO, OFFLINE, makeImageVariants, normName, slugKey } from './api.js?v=11';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -52,6 +52,10 @@ function start() {
     api.watchMedia((m) => { media = m; renderHeroPreview(); }),
     api.watchCouple((l) => { couple = l; renderCoupleAdmin(); }),
     api.watchQuiz((l) => { quizRes = l; renderQuizAdmin(); }),
+    api.watchCapsules((l) => { capsules = l; renderFun(); }),
+    api.watchSongs((l) => { songsA = l; renderFun(); }),
+    api.watchVotes((l) => { votesA = l; renderFun(); }),
+    api.watchHearts((n) => { heartsA = n; renderFun(); }),
     api.watchOpens((l) => { opens = l; renderInvites(); renderOverview(); }),
     api.watchRsvps((l) => { rsvps = l; renderRsvps(); renderOverview(); renderInvites(); }),
     api.watchMessages(true, (l) => { messages = l; renderMessages(); renderOverview(); }),
@@ -293,11 +297,15 @@ const PANELS = [
       F('contactWhatsapp', 'رقم واتساب للاستفسارات (زرار عائم)', { dir: 'ltr', hint: 'مثال: 01012345678 — سيبه فاضي لإخفاء الزرار' })]]
   ]],
   ['design', 'المظهر', 'fa-solid fa-palette', [
-    ['الألوان', [F('theme', 'الثيم', { type: 'select', options: [['champagne', 'شامبين ذهبي'], ['rose', 'روز'], ['emerald', 'زمردي'], ['navy', 'كحلي'], ['noir', 'أبيض وأسود'], ['custom', 'مخصص (من الألوان تحت)']] }),
+    ['القالب (شكل الموقع كله)', [{ custom: 'templates' }]],
+    ['الألوان (للقالب الكلاسيكي)', [F('theme', 'الثيم', { type: 'select', options: [['champagne', 'شامبين ذهبي'], ['rose', 'روز'], ['emerald', 'زمردي'], ['navy', 'كحلي'], ['noir', 'أبيض وأسود'], ['custom', 'مخصص (من الألوان تحت)']] }),
       F('fontAr', 'خط العناوين العربي', { type: 'select', options: [['Amiri', 'نسخ كلاسيكي (أميري) — موصى به'], ['Aref Ruqaa', 'رقعة (عارف رقعة)'], ['Reem Kufi', 'كوفي (ريم كوفي)'], ['El Messiri', 'المسيري'], ['Lateef', 'لطيف'], ['Marhey', 'مرحي (مرح)']] }),
       F('colorGold', 'اللون الأساسي (مخصص)', { type: 'color' }), F('colorInk', 'اللون الداكن (مخصص)', { type: 'color' }), F('colorIvory', 'لون الخلفية (مخصص)', { type: 'color' })]],
     ['المؤثرات', [F('introOn', 'ظرف الدعوة الافتتاحي', { type: 'switch', hint: 'الضيف يفتح الظرف بالختم قبل ما يشوف الموقع' }),
-      F('sparklesOn', 'جزيئات ذهبية في الغلاف', { type: 'switch' }), F('floralOn', 'الزخارف النباتية', { type: 'switch' }), F('shimmerOn', 'لمعة الأسماء', { type: 'switch' })]],
+      F('sparklesOn', 'جزيئات ذهبية في الغلاف', { type: 'switch' }),
+      F('scratchOn', 'اخدش واكتشف الموعد', { type: 'switch', hint: 'التاريخ متغطي بطبقة دهب والضيف يخدشها بصباعه' }),
+      F('heartsOn', 'قلوب لايف', { type: 'switch', hint: 'زرار قلب، كل ضغطة بتطير قلوب على شاشات كل الضيوف' }),
+      F('confettiOn', 'كونفيتي واحتفالية', { type: 'switch', hint: 'عند تأكيد الحضور، وإطلاق فانوس، وهز الموبايل' }), F('floralOn', 'الزخارف النباتية', { type: 'switch' }), F('shimmerOn', 'لمعة الأسماء', { type: 'switch' })]],
     ['صورة الغلاف', [{ custom: 'hero' }]],
     ['الموسيقى', [F('musicUrl', 'رابط ملف موسيقى (mp3)', { dir: 'ltr', type: 'url', hint: 'لينك مباشر لملف mp3 — بتشتغل لما الضيف يفتح الظرف، وفي زرار تشغيل/إيقاف' })]]
   ]],
@@ -307,6 +315,8 @@ const PANELS = [
     ['برنامج الحفل', [F('programAr', 'البرنامج (عربي) — كل سطر: الوقت | الفقرة', { type: 'area', rows: 6, hint: 'مثال: 20:00 | دخول العروسين' }), F('programEn', 'Programme (English)', { type: 'area', rows: 6, dir: 'ltr' })]],
     ['قصة حبنا', [F('loveStoryAr', 'كل سطر: التاريخ | العنوان | وصف قصير', { type: 'area', rows: 5, hint: 'مثال: 2024 | طلب الإيد | قال الكلمة وقلبي قال نعم' }), F('loveStoryEn', 'Date | Title | Short text', { type: 'area', rows: 5, dir: 'ltr' })]],
     ['الكويز', [F('quizAr', 'كل سطر: السؤال | الإجابة الصح | غلط | غلط', { type: 'area', rows: 5, hint: 'الإجابات بتتلخبط لوحدها — أول إجابة هي الصح دايمًا' }), F('quizEn', 'Question | Correct | Wrong | Wrong', { type: 'area', rows: 5, dir: 'ltr' }), { custom: 'quizResults' }]],
+    ['تصويت لايف', [F('pollsAr', 'كل سطر: السؤال | اختيار | اختيار | ...', { type: 'area', rows: 4 }), F('pollsEn', 'Question | Option | Option', { type: 'area', rows: 4, dir: 'ltr' })]],
+    ['كبسولة الزمن', [F('capsuleDate', 'تاريخ فتح الكبسولة (اختياري)', { type: 'datetime-local', hint: 'الافتراضي: بعد الخطوبة بسنة — الرسايل بتظهرلك في «التفاعل»' })]],
     ['البث المباشر', [F('liveUrl', 'لينك البث (يوتيوب أو فيسبوك)', { dir: 'ltr', type: 'url', hint: 'لينك يوتيوب بيتعرض جوه الموقع، وأي لينك تاني بيظهر زرار — سيبه فاضي لإخفاء القسم' })]],
     ['إطار الصور', [F('frameTextAr', 'السطر الصغير تحت الأسماء في الإطار (اختياري)', { hint: 'الافتراضي: التاريخ + الهاشتاج' })]],
     ['الترابيزات (ابحث عن ترابيزتك)', [F('seatingList', 'كل سطر: اسم الضيف | رقم الترابيزة', { type: 'area', rows: 6, hint: 'مثال: أحمد علي | 5 — الضيف يكتب اسمه في الموقع ويعرف ترابيزته. سيبه فاضي لإخفاء القسم' })]],
@@ -342,7 +352,7 @@ const LABELS = [
   ['since_engagement', 'فوق العدّاد بعد الخطوبة', 'مرّ على خطوبتنا', 'Engaged for'],
   ['started', 'بعد بدء الحفل', 'بدأ الحفل 🎉 نورتونا', 'The celebration has begun 🎉'], ['ended', 'بعد انتهاء الحفل', 'شكرًا لمشاركتنا أجمل ليلة 🤍', 'Thank you for celebrating with us 🤍']
 ];
-const SECTION_NAMES = { story: 'جملة الـ POV', couple: 'صور العروسين', event: 'تفاصيل الحفل والخريطة', program: 'برنامج الحفل', rsvp: 'تأكيد الحضور', messages: 'دفتر التهاني', photos: 'رفع الصور والمعرض', faq: 'الأسئلة الشائعة', seating: 'ابحث عن ترابيزتك', lovestory: 'قصة حبنا', live: 'البث المباشر', frame: 'إطار الصور', quiz: 'الكويز' };
+const SECTION_NAMES = { story: 'جملة الـ POV', couple: 'صور العروسين', event: 'تفاصيل الحفل والخريطة', program: 'برنامج الحفل', rsvp: 'تأكيد الحضور', messages: 'دفتر التهاني', photos: 'رفع الصور والمعرض', faq: 'الأسئلة الشائعة', seating: 'ابحث عن ترابيزتك', lovestory: 'قصة حبنا', live: 'البث المباشر', frame: 'إطار الصور', quiz: 'الكويز', sky: 'سما الأمنيات (فوانيس)', polls: 'تصويت لايف', songs: 'طلبات الأغاني', capsule: 'كبسولة الزمن' };
 const ALL_FIELDS = PANELS.flatMap((p) => p[3].flatMap((g) => g[1])).filter((f) => f.k);
 
 let media = {}, couple = [], dirty = false, panel = 'info', secOrder = [], secHidden = new Set();
@@ -365,6 +375,16 @@ function customHtml(c) {
   if (c === 'couple') return `<div class="wide"><div class="couple-admin" id="coupleAdmin"></div>
       <label class="btn" style="margin-top:10px"><i class="fa-solid fa-images"></i> إضافة صور<input type="file" id="coupleFile" accept="image/*" multiple hidden></label>
       <small class="muted" style="display:block;margin-top:6px">بتظهر في قسم «حكايتنا بالصور» — رتّبها بالأسهم.</small></div>`;
+  if (c === 'templates') return `<div class="tpl-grid wide">${[
+    ['classic', 'كلاسيكي داكن', 'ذهبي على خلفية داكنة، فخم وليلي', '#1c1814', '#c9a86a'],
+    ['ivory', 'عاجي', 'فاتح وهادي، صورتكم في قوس في النص', '#f7f1e8', '#a07e4a'],
+    ['cinematic', 'سينمائي', 'صورتكم على الشاشة كلها والأسماء فوقها', '#2a2622', '#e8cf9e'],
+    ['modern', 'مودرن', 'أبيض وأسود وزيتي، خط ضخم زي المجلات', '#fbfbf9', '#5f7560']
+  ].map(([id, n, d, bg, ac]) => `<label class="tpl ${S.template === id || (!S.template && id === 'classic') ? 'on' : ''}">
+      <input type="radio" name="template" value="${id}" ${S.template === id || (!S.template && id === 'classic') ? 'checked' : ''} hidden>
+      <span class="tpl-prev" style="background:${bg};color:${ac}"><i style="background:${ac}"></i><b>Z&amp;R</b></span>
+      <b>${n}</b><small>${d}</small></label>`).join('')}</div>
+      <small class="muted wide">«عاجي» و«سينمائي» بيستخدموا صورة الغلاف أو أول صورة من صور العروسين.</small>`;
   if (c === 'quizResults') return `<div class="wide"><b style="font-size:.88rem">نتايج الضيوف</b><ul class="qz-admin" id="qzAdmin"></ul></div>`;
   if (c === 'backup') return `<div class="wide row" style="justify-content:flex-start;margin:0">
       <button type="button" class="btn" id="backupDl"><i class="fa-solid fa-download"></i> تحميل نسخة من الإعدادات</button>
@@ -377,7 +397,7 @@ function customHtml(c) {
 }
 function renderSettings() {
   if (dirty) return; // متكتبش فوق تعديلات لسه متحفظتش
-  const all = ['story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'messages', 'photos', 'frame', 'quiz', 'faq'];
+  const all = ['story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'sky', 'messages', 'photos', 'frame', 'quiz', 'polls', 'songs', 'capsule', 'faq'];
   secOrder = [...(S.sectionOrder || []), ...all].filter((v, i, a) => a.indexOf(v) === i && all.includes(v));
   secHidden = new Set(S.sectionHidden || []);
   $('#settingsForm').innerHTML = `<nav class="subnav">${PANELS.map(([id, t, ic]) => `<button type="button" data-panel="${id}" class="${id === panel ? 'on' : ''}"><i class="${ic}"></i> ${t}</button>`).join('')}</nav>`
@@ -456,6 +476,7 @@ $('#settingsForm').addEventListener('click', async (e) => {
   if (cd && confirm('حذف الصورة؟')) { try { await api.deleteCouple(cd.dataset.cdel); toast('اتحذفت'); } catch (err) { fail(err); } }
 });
 $('#settingsForm').addEventListener('change', (e) => {
+  if (e.target.name === 'template') $$('.tpl', $('#settingsForm')).forEach((l) => l.classList.toggle('on', l.contains(e.target)));
   if (e.target.dataset.show) { e.target.checked ? secHidden.delete(e.target.dataset.show) : secHidden.add(e.target.dataset.show); renderSecList(); }
   if (e.target.type === 'color') { e.target.nextElementSibling.textContent = e.target.value; const th = $('#settingsForm [name=theme]'); if (th) th.value = 'custom'; }
   if (e.target.name === 'theme' && e.target.value !== 'custom') {
@@ -475,6 +496,7 @@ async function save() {
     out[fd.k] = fd.type === 'switch' ? el.checked : fd.type === 'number' ? Math.max(1, Math.min(20, +el.value || 10)) : el.value.trim();
   });
   out.sectionOrder = secOrder; out.sectionHidden = [...secHidden];
+  const tp = f.querySelector('[name=template]:checked'); if (tp) out.template = tp.value;
   out.labelsAr = {}; out.labelsEn = {};
   $$('[data-lab]', f).forEach((i) => { if (i.value.trim()) out[i.dataset.lab === 'ar' ? 'labelsAr' : 'labelsEn'][i.dataset.k] = i.value.trim(); });
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(out.eventDate)) { panel = 'info'; return toast('اكتب تاريخ ووقت الحفل', true); }
@@ -484,6 +506,34 @@ async function save() {
   btn.disabled = false;
 }
 window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+// ============================================================
+//  التفاعل: قلوب، تصويت، أغاني، كبسولة الزمن
+// ============================================================
+let capsules = [], songsA = [], votesA = [], heartsA = 0;
+function renderFun() {
+  if (!$('#funStats')) return;
+  const nf = new Intl.NumberFormat('ar-EG');
+  $('#funStats').innerHTML = [['fa-solid fa-heart', heartsA, 'قلب لايف'], ['fa-solid fa-square-poll-vertical', votesA.length, 'صوت'], ['fa-solid fa-music', songsA.length, 'طلب أغنية'], ['fa-solid fa-hourglass-half', capsules.length, 'كبسولة']]
+    .map(([i, n, l]) => `<div class="stat"><i class="${i}"></i><b>${nf.format(n)}</b><small>${l}</small></div>`).join('');
+  const polls = (S.pollsAr || '').split('\n').map((l) => l.split('|').map((x) => x.trim()).filter(Boolean)).filter((l) => l.length >= 3);
+  $('#pollRes').innerHTML = polls.length ? polls.map(([q, ...o], pi) => {
+    const pv = votesA.filter((v) => v.poll === pi), tot = pv.length || 1;
+    return `<div class="poll-a"><b>${esc(q)}</b>${o.map((x, oi) => { const n = pv.filter((v) => v.option === oi).length; return `<div class="bar-row"><span>${esc(x)}</span><div class="bar"><i style="width:${(n / tot) * 100}%;background:var(--gold)"></i></div><b>${n}</b></div>`; }).join('')}</div>`;
+  }).join('') : '<p class="muted">مفيش أسئلة — ضيفها من الإعدادات ← الأقسام ← تصويت لايف</p>';
+  $('#songA').innerHTML = songsA.length ? songsA.map((g) => `<li><i class="fa-solid fa-compact-disc"></i><span>${esc(g.song)}</span><small>${esc(g.name)} · ${when(g.createdAt)}</small><button class="icon del" data-sdel="${g.id}"><i class="fa-regular fa-trash-can"></i></button></li>`).join('') : '<li class="muted">لسه مفيش طلبات</li>';
+  $('#capA').innerHTML = capsules.length ? capsules.map((c) => `<article class="msg"><div class="msg-head"><b>${esc(c.name)}</b><small>${when(c.createdAt)}</small></div><p>${esc(c.text)}</p>
+      <div class="msg-actions"><button class="icon del" data-cpdel="${c.id}"><i class="fa-regular fa-trash-can"></i></button></div></article>`).join('') : '<p class="muted">لسه محدش كتب كبسولة</p>';
+}
+document.addEventListener('click', async (e) => {
+  const sd = e.target.closest('[data-sdel]'); const cd = e.target.closest('[data-cpdel]');
+  try {
+    if (sd && confirm('حذف الطلب؟')) await api.deleteSong(sd.dataset.sdel);
+    if (cd && confirm('حذف الكبسولة نهائيًا؟')) await api.deleteCapsule(cd.dataset.cpdel);
+  } catch (err) { fail(err); }
+});
+$('#clearVotes').addEventListener('click', async () => { if (!confirm('تصفير كل نتايج التصويت؟')) return; try { await api.clearVotes(); toast('اتصفّرت'); } catch (err) { fail(err); } });
+$('#copySongs').addEventListener('click', () => { navigator.clipboard?.writeText(songsA.map((g, i) => `${i + 1}. ${g.song} — ${g.name}`).join('\n')).then(() => toast('القايمة اتنسخت — ابعتها للدي جي')); });
 
 // ============================================================
 //  المشاركة

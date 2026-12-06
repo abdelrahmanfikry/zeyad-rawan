@@ -48,6 +48,7 @@ export const DEFAULT_SETTINGS = {
   moderation: false,
 
   // ---- المظهر ----
+  template: "classic",         // classic | ivory | cinematic | modern — شكل الموقع كله
   theme: "champagne",          // champagne | rose | emerald | navy | custom
   colorGold: "#c9a86a",
   colorInk: "#1c1814",
@@ -59,7 +60,7 @@ export const DEFAULT_SETTINGS = {
   shimmerOn: true,
 
   // ---- الأقسام (الترتيب + المخفي) ----
-  sectionOrder: ["story", "lovestory", "couple", "event", "program", "rsvp", "seating", "live", "messages", "photos", "frame", "quiz", "faq"],
+  sectionOrder: ["story", "lovestory", "couple", "event", "program", "rsvp", "seating", "live", "sky", "messages", "photos", "frame", "quiz", "polls", "songs", "capsule", "faq"],
   sectionHidden: [],
 
   // ---- محتوى إضافي ----
@@ -82,6 +83,16 @@ export const DEFAULT_SETTINGS = {
   // ---- كويز: كل سطر "السؤال | الإجابة الصح | غلط | غلط" ----
   quizAr: "اتقابلوا فين أول مرة؟ | في الجامعة | في الشغل | في فرح\nمين اللي بيتأخر أكتر؟ | روان | زياد | الاتنين\nأكلتهم المفضلة؟ | بيتزا | كشري | سوشي",
   quizEn: "Where did they first meet? | University | Work | A wedding\nWho is always late? | Rawan | Zeyad | Both\nTheir favourite food? | Pizza | Koshary | Sushi",
+
+  // ---- مزايا مجنونة ----
+  heartsOn: true,              // زرار قلوب لايف بيطير على شاشات كل الضيوف
+  scratchOn: true,             // التاريخ متغطي بدهب والضيف يخدشه
+  confettiOn: true,            // كونفيتي عند تأكيد الحضور وهز الموبايل
+  capsuleDate: "",             // تاريخ فتح كبسولة الزمن (الافتراضي: بعد الخطوبة بسنة)
+
+  // ---- تصويت لايف: كل سطر "السؤال | اختيار | اختيار | ..." ----
+  pollsAr: "مين هيعيّط الأول؟ | زياد | روان | الاتنين 😂\nمين هيرقص أكتر؟ | زياد | روان | العيلة كلها",
+  pollsEn: "Who will cry first? | Zeyad | Rawan | Both 😂\nWho will dance the most? | Zeyad | Rawan | The whole family",
 
   // ---- بث مباشر (لينك يوتيوب أو فيسبوك) ----
   liveUrl: "",

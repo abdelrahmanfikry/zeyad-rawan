@@ -1,4 +1,4 @@
-import { api, DEMO, OFFLINE, normName as nn } from './api.js?v=10';
+import { api, DEMO, OFFLINE, normName as nn } from './api.js?v=11';
 
 // ============================================================
 //  الترجمة (عربي / إنجليزي)
@@ -36,6 +36,10 @@ const T = {
     fr_kicker: 'صورة للذكرى', fr_title: 'صورتك بإطار الحفل', fr_lead: 'صوّر سيلفي أو اختار صورة، وهنحطلك عليها إطار الحفل تشاركه ستوري', fr_pick: 'اختار صورة أو صوّر', fr_share: 'مشاركة / تحميل', fr_upload: 'ضيفها للمعرض', fr_again: 'صورة تانية', fr_added: 'اتضافت للمعرض 🤍',
     qz_kicker: 'اختبر نفسك', qz_title: 'قد إيه تعرف العروسين؟', qz_leader: 'لوحة الأوائل', qz_start: 'ابدأ', qz_name: 'اسمك', qz_res: 'نتيجتك', qz_again: 'العب تاني', qz_msg_hi: 'انت من المقرّبين أوي 😍', qz_msg_mid: 'مش بطّال خالص 👏', qz_msg_lo: 'محتاج تقرّب منهم أكتر 😄',
     voice: 'صوتية', voices: 'صوتية', rec_hint: 'اضغط وسجّل تهنئتك بصوتك (لحد 30 ثانية)', rec_on: 'بيسجّل… اضغط تاني للإيقاف', rec_done: 'اسمع تسجيلك وابعته', err_voice: 'سجّل تهنئتك الأول', err_mic: 'مش قادرين نوصل للمايك — اسمح بالإذن', voice_msg: 'تهنئة صوتية',
+    sky_kicker: 'كل أمنية فانوس', sky_title: 'سما الأمنيات', sky_lead: 'اكتب أمنيتك للعروسين وأطلقها فانوس في السما — واضغط على أي فانوس تقرا أمنيته', sky_ph: 'أمنيتك للعروسين…', sky_send: 'أطلق الفانوس', sky_sent: 'فانوسك طار في السما 🏮', sky_err: 'اكتب أمنيتك الأول',
+    cap_kicker: 'رسالة للمستقبل', cap_title: 'كبسولة الزمن', cap_lead: 'اكتب رسالة متقفلة للعروسين — مش هيقروها غير يوم {d} 🤍', cap_ph: 'اكتب رسالة هيقروها العروسين بعد سنة…', cap_send: 'اقفل الكبسولة', cap_done: 'اتقفلت كبسولتك 🤍', cap_done_text: 'هتتفتح يوم {d}. شكرًا إنك جزء من حكايتهم.', cap_err: 'اكتب رسالتك الأول',
+    poll_kicker: 'تصويت لايف', poll_title: 'رأيك يهمنا 😄', votes_n: '{n} صوت', song_kicker: 'للدي جي', song_title: 'اطلب أغنيتك', song_lead: 'عاوز تسمع أغنية معيّنة في الحفل؟ اكتبها وهتوصل للدي جي', song_ph: 'اسم الأغنية والمطرب…', song_send: 'ابعت الطلب', song_sent: 'طلبك وصل للدي جي 🎶', song_err: 'اكتب اسم الأغنية',
+    scratch_hint: 'اخدش هنا ✨ واكتشف الموعد', hearts_sent: 'وصّلت حبك 💗',
     until_engagement: 'باقي على الخطوبة', until_wedding: 'باقي على الفرح 💍', since_engagement: 'مرّ على خطوبتنا', since_wedding: 'مرّ على جوازنا 🤍',
     nav_seating: 'ترابيزتك', seat_kicker: 'مكانك محجوز', seat_title: 'ابحث عن ترابيزتك', seat_ph: 'اكتب اسمك…', seat_none: 'مش لاقيين الاسم ده — اسأل فريق الاستقبال 🤍', seat_table: 'ترابيزة'
   },
@@ -71,6 +75,10 @@ const T = {
     fr_kicker: 'A keepsake', fr_title: 'Your Photo, Our Frame', fr_lead: 'Take a selfie or pick a photo and get it framed for your story', fr_pick: 'Choose or take a photo', fr_share: 'Share / Download', fr_upload: 'Add to gallery', fr_again: 'Another photo', fr_added: 'Added to the gallery 🤍',
     qz_kicker: 'Test yourself', qz_title: 'How Well Do You Know Us?', qz_leader: 'Leaderboard', qz_start: 'Start', qz_name: 'Your name', qz_res: 'Your score', qz_again: 'Play again', qz_msg_hi: "You're family 😍", qz_msg_mid: 'Not bad at all 👏', qz_msg_lo: 'Time to get closer 😄',
     voice: 'Voice', voices: 'Voice', rec_hint: 'Tap and record your wishes (up to 30s)', rec_on: 'Recording… tap again to stop', rec_done: 'Listen and send', err_voice: 'Record your wishes first', err_mic: "Couldn't access the microphone", voice_msg: 'Voice wishes',
+    sky_kicker: 'Every wish is a lantern', sky_title: 'Sky of Wishes', sky_lead: 'Write a wish and release it as a lantern — tap any lantern to read it', sky_ph: 'Your wish for the couple…', sky_send: 'Release lantern', sky_sent: 'Your lantern is flying 🏮', sky_err: 'Write your wish first',
+    cap_kicker: 'A letter to the future', cap_title: 'Time Capsule', cap_lead: "Write a sealed note — they'll only open it on {d} 🤍", cap_ph: "Write a note they'll read in a year…", cap_send: 'Seal the capsule', cap_done: 'Your capsule is sealed 🤍', cap_done_text: "It opens on {d}. Thank you for being part of their story.", cap_err: 'Write your note first',
+    poll_kicker: 'Live poll', poll_title: 'Cast Your Vote 😄', votes_n: '{n} votes', song_kicker: 'For the DJ', song_title: 'Request a Song', song_lead: 'Want to hear a song at the party? Send it to the DJ', song_ph: 'Song and artist…', song_send: 'Send request', song_sent: 'Sent to the DJ 🎶', song_err: 'Write the song name',
+    scratch_hint: 'Scratch here ✨ to reveal the date', hearts_sent: 'Love sent 💗',
     until_engagement: 'Counting down to our engagement', until_wedding: 'Counting down to our wedding 💍', since_engagement: 'Engaged for', since_wedding: 'Married for 🤍',
     nav_seating: 'Your table', seat_kicker: 'A seat saved for you', seat_title: 'Find Your Table', seat_ph: 'Type your name…', seat_none: "We couldn't find that name — please ask our hosts 🤍", seat_table: 'Table'
   }
@@ -130,6 +138,20 @@ const THEMES = {
 const hexRgb = (h) => { const n = parseInt((h || '#000').replace('#', '').padEnd(6, '0'), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const shade = (h, f) => '#' + hexRgb(h).map((c) => Math.round(Math.max(0, Math.min(255, c * f))).toString(16).padStart(2, '0')).join('');
 const loadedFonts = new Set(['Aref Ruqaa', 'Amiri']);
+function applyTemplate() {
+  const t = ['classic', 'ivory', 'cinematic', 'modern'].includes(S.template) ? S.template : 'classic';
+  ['classic', 'ivory', 'cinematic', 'modern'].forEach((x) => document.body.classList.toggle('tpl-' + x, x === t));
+  updateHeroImages();
+}
+let mediaHero = '';
+function updateHeroImages() {
+  const src = mediaHero || couple[0]?.img || '';
+  const img = $('#heroArchImg');
+  if (src) img.src = src; else img.removeAttribute('src');
+  const bg = $('#heroBg');
+  const useBg = mediaHero || (S.template === 'cinematic' && src);
+  if (useBg) { bg.style.backgroundImage = `url("${useBg}")`; bg.classList.add('on'); } else { bg.style.backgroundImage = ''; bg.classList.remove('on'); }
+}
 function applyTheme() {
   const [g, ink, ivory] = S.theme === 'custom' ? [S.colorGold, S.colorInk, S.colorIvory] : (THEMES[S.theme] || THEMES.champagne);
   const r = document.documentElement.style;
@@ -152,12 +174,12 @@ function applyTheme() {
 const NAV_FOR = { event: 'event', rsvp: 'rsvp', messages: 'messages', photos: 'photos' };
 function applySections() {
   const footer = $('.footer');
-  let order = [...(S.sectionOrder || []), 'story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'messages', 'photos', 'frame', 'quiz', 'faq']
+  let order = [...(S.sectionOrder || []), 'story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'sky', 'messages', 'photos', 'frame', 'quiz', 'polls', 'songs', 'capsule', 'faq']
     .filter((v, i, a) => a.indexOf(v) === i);
   const hidden = new Set(S.sectionHidden || []);
   // وضع يوم الحفل: الصور والتهاني والترابيزة فوق، والحضور بيختفي
   if (isEventDay()) {
-    order = ['live', 'photos', 'frame', 'seating', 'messages', ...order.filter((x) => !['live', 'photos', 'frame', 'seating', 'messages'].includes(x))];
+    order = ['live', 'photos', 'frame', 'sky', 'seating', 'messages', ...order.filter((x) => !['live', 'photos', 'frame', 'sky', 'seating', 'messages'].includes(x))];
     hidden.add('rsvp');
   }
   if (isAfterEvent()) hidden.add('rsvp');
@@ -210,6 +232,7 @@ $('#seatInput').addEventListener('input', searchSeat);
 
 function render() {
   applyTheme();
+  applyTemplate();
   applySections();
   renderExtras();
   renderSeating();
@@ -217,6 +240,10 @@ function render() {
   renderLive();
   renderQuiz();
   drawFrame();
+  renderCapsuleText();
+  renderPolls();
+  $('#heartBtn').hidden = S.heartsOn === false;
+  initScratch();
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   $('#langBtn').textContent = lang === 'ar' ? 'EN' : 'ع';
@@ -429,6 +456,7 @@ rsvpForm.addEventListener('submit', async (e) => {
       guests: attending ? Math.min(+S.maxGuests || 20, 20, Math.max(1, +rsvpForm.guests.value || 1)) : 0, note: rsvpForm.note.value.trim() });
     $('#rsvpDoneTitle').textContent = t(attending ? 'rsvp_yes_done' : 'rsvp_no_done', { name: name.split(' ')[0] });
     rsvpForm.hidden = true; $('#rsvpDone').hidden = false;
+    if (attending) celebrate();
     rsvpForm.reset(); $('#guestsField').hidden = false;
   } catch (err) { console.error(err); toast(errMsg(err), true); }
   btn.disabled = false;
@@ -951,6 +979,261 @@ function renderLeaders() {
 }
 
 // ============================================================
+//  احتفالية (كونفيتي) + هز الموبايل
+// ============================================================
+function celebrate(big = true) {
+  if (S.confettiOn === false || !window.confetti) return;
+  const g = getComputedStyle(document.body).getPropertyValue('--gold').trim() || '#c9a86a';
+  const colors = [g, '#ffffff', '#f3c4c4', '#e8cf9e'];
+  window.confetti({ particleCount: big ? 140 : 70, spread: 90, startVelocity: 42, origin: { y: 0.65 }, colors, scalar: 1.05, disableForReducedMotion: true });
+  if (big) setTimeout(() => window.confetti({ particleCount: 80, angle: 60, spread: 70, origin: { x: 0, y: 0.75 }, colors }), 250);
+  if (big) setTimeout(() => window.confetti({ particleCount: 80, angle: 120, spread: 70, origin: { x: 1, y: 0.75 }, colors }), 400);
+}
+let lastShake = 0;
+window.addEventListener('devicemotion', (e) => {
+  const a = e.accelerationIncludingGravity; if (!a) return;
+  const m = Math.sqrt((a.x || 0) ** 2 + (a.y || 0) ** 2 + (a.z || 0) ** 2);
+  if (m > 28 && Date.now() - lastShake > 3000) { lastShake = Date.now(); celebrate(); }
+});
+
+// ============================================================
+//  اخدش التاريخ
+// ============================================================
+let scratchReady = false;
+function initScratch() {
+  const cv = $('#scratch');
+  const done = localStorage.getItem('zr_scratched') === '1';
+  if (S.scratchOn === false || done || !eventTime()) { cv.hidden = true; return; }
+  if (scratchReady) return;
+  scratchReady = true; cv.hidden = false;
+  const draw = () => {
+    const r = cv.getBoundingClientRect(); if (!r.width) return;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = r.width * dpr; cv.height = r.height * dpr;
+    const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = x.createLinearGradient(0, 0, r.width, r.height);
+    ['#b8925a', '#f3dca6', '#c9a86a', '#f7e7bf', '#a8824a'].forEach((c, i, a) => g.addColorStop(i / (a.length - 1), c));
+    x.fillStyle = g; x.fillRect(0, 0, r.width, r.height);
+    for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * 0.35})`; x.fillRect(Math.random() * r.width, Math.random() * r.height, 1.5, 1.5); }
+    x.fillStyle = '#3b2a12'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = `500 ${Math.max(14, r.height * 0.2)}px "IBM Plex Sans Arabic", sans-serif`;
+    x.fillText(t('scratch_hint'), r.width / 2, r.height / 2);
+  };
+  requestAnimationFrame(draw);
+  const ctx = cv.getContext('2d');
+  let down = false, moves = 0;
+  const pt = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const erase = (e) => {
+    const [px, py] = pt(e);
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath(); ctx.arc(px, py, 22, 0, Math.PI * 2); ctx.fill();
+    if (++moves % 12 === 0) check();
+  };
+  const check = () => {
+    const d = ctx.getImageData(0, 0, cv.width, cv.height).data; let clear = 0;
+    for (let i = 3; i < d.length; i += 64) if (d[i] < 40) clear++;
+    if (clear / (d.length / 64) > 0.5) reveal();
+  };
+  const reveal = () => { cv.classList.add('gone'); localStorage.setItem('zr_scratched', '1'); celebrate(); setTimeout(() => (cv.hidden = true), 900); };
+  cv.addEventListener('pointerdown', (e) => { down = true; cv.setPointerCapture(e.pointerId); erase(e); });
+  cv.addEventListener('pointermove', (e) => { if (down) erase(e); });
+  ['pointerup', 'pointercancel'].forEach((ev) => cv.addEventListener(ev, () => { down = false; }));
+}
+
+// ============================================================
+//  قلوب لايف — بتطير على شاشات كل الضيوف
+// ============================================================
+let heartTotal = null, pendingHearts = 0, myHearts = 0, heartTimer = null;
+function flyHearts(n, fromBtn = false) {
+  const b = $('#heartBtn').getBoundingClientRect();
+  for (let i = 0; i < Math.min(n, 10); i++) {
+    const h = document.createElement('i');
+    h.className = 'fly-heart fa-solid fa-heart';
+    const x = fromBtn ? b.left + b.width / 2 : 40 + Math.random() * (innerWidth - 80);
+    h.style.left = x + 'px'; h.style.top = (fromBtn ? b.top : innerHeight - 40) + 'px';
+    h.style.setProperty('--dx', `${(Math.random() - 0.5) * 160}px`);
+    h.style.setProperty('--rot', `${(Math.random() - 0.5) * 60}deg`);
+    h.style.animationDelay = `${i * 90}ms`;
+    h.style.color = ['#e0566a', '#f08aa0', '#d64555', getComputedStyle(document.body).getPropertyValue('--gold')][i % 4];
+    document.body.append(h); setTimeout(() => h.remove(), 3200 + i * 90);
+  }
+}
+function onHearts(count) {
+  if (heartTotal !== null) {
+    const others = count - heartTotal - myHearts;
+    if (others > 0) flyHearts(others);
+  }
+  myHearts = 0; heartTotal = count;
+  $('#heartCount').textContent = new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en').format(count + pendingHearts);
+}
+$('#heartBtn').addEventListener('click', () => {
+  pendingHearts++; flyHearts(1, true);
+  const btn = $('#heartBtn'); btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop');
+  $('#heartCount').textContent = new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en').format((heartTotal || 0) + pendingHearts);
+  clearTimeout(heartTimer);
+  heartTimer = setTimeout(async () => {
+    const n = Math.min(20, pendingHearts); pendingHearts -= n; myHearts += n;
+    try { await api.addHearts(n); } catch (e) { console.warn(e); }
+  }, 700);
+});
+
+// ============================================================
+//  سما الأمنيات — فوانيس بتطير
+// ============================================================
+const sky = $('#skyCanvas'), sctx = sky.getContext('2d');
+let lanterns = [], stars = [], skyW = 0, skyH = 0, skyVisible = false;
+function sizeSky() {
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  skyW = sky.clientWidth; skyH = sky.clientHeight;
+  sky.width = skyW * dpr; sky.height = skyH * dpr; sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  stars = Array.from({ length: Math.round(skyW * skyH / 4500) }, () => ({ x: Math.random() * skyW, y: Math.random() * skyH * 0.85, r: Math.random() * 1.3 + 0.2, p: Math.random() * 6.3 }));
+}
+const makeLantern = (m, launch = false) => ({
+  m, x: launch ? skyW / 2 : 30 + Math.random() * (skyW - 60), y: launch ? skyH + 30 : skyH * (0.25 + Math.random() * 0.85),
+  v: 0.18 + Math.random() * 0.3, s: 0.75 + Math.random() * 0.55, p: Math.random() * 6.3
+});
+function syncLanterns() {
+  if (!skyW) return;
+  const texts = messages.filter((m) => m.type === 'text' && m.text).slice(0, 45);
+  const ids = new Set(lanterns.map((l) => l.m.id));
+  const fresh = texts.filter((m) => !ids.has(m.id));
+  const launch = lanterns.length > 0;
+  fresh.forEach((m) => lanterns.push(makeLantern(m, launch && Date.now() - m.createdAt < 60000)));
+  lanterns = lanterns.filter((l) => texts.some((m) => m.id === l.m.id) || l.demo);
+  if (!texts.length && !lanterns.length) lanterns = Array.from({ length: 9 }, () => ({ ...makeLantern({ id: 'd' + Math.random(), text: '', name: '' }), demo: true }));
+  if (texts.length) lanterns = lanterns.filter((l) => !l.demo);
+}
+function drawLantern(l, tm) {
+  const x = l.x + Math.sin(tm / 1800 + l.p) * 14, y = l.y, s = l.s * 1.1;
+  const flick = 0.85 + Math.sin(tm / 160 + l.p * 3) * 0.08;
+  const glow = sctx.createRadialGradient(x, y, 2, x, y, 46 * s);
+  glow.addColorStop(0, `rgba(255,190,100,${0.45 * flick})`); glow.addColorStop(1, 'rgba(255,150,60,0)');
+  sctx.fillStyle = glow; sctx.beginPath(); sctx.arc(x, y, 46 * s, 0, 6.3); sctx.fill();
+  const w = 20 * s, h = 26 * s;
+  const body = sctx.createLinearGradient(x, y - h / 2, x, y + h / 2);
+  body.addColorStop(0, `rgba(255,214,140,${flick})`); body.addColorStop(1, `rgba(255,128,64,${flick})`);
+  sctx.fillStyle = body; sctx.beginPath();
+  sctx.moveTo(x - w * 0.42, y - h / 2); sctx.lineTo(x + w * 0.42, y - h / 2);
+  sctx.quadraticCurveTo(x + w * 0.62, y, x + w * 0.38, y + h / 2); sctx.lineTo(x - w * 0.38, y + h / 2);
+  sctx.quadraticCurveTo(x - w * 0.62, y, x - w * 0.42, y - h / 2); sctx.fill();
+  sctx.fillStyle = 'rgba(255,245,220,.9)'; sctx.beginPath(); sctx.arc(x, y + h / 2 - 3 * s, 2.4 * s, 0, 6.3); sctx.fill();
+  l.hx = x; l.hy = y; l.hr = 24 * s;
+}
+function skyLoop(tm) {
+  requestAnimationFrame(skyLoop);
+  if (!skyVisible || !skyW) return;
+  sctx.clearRect(0, 0, skyW, skyH);
+  for (const st of stars) { sctx.fillStyle = `rgba(255,255,255,${0.35 + 0.35 * Math.sin(tm / 900 + st.p)})`; sctx.fillRect(st.x, st.y, st.r, st.r); }
+  for (const l of lanterns) {
+    l.y -= l.v; if (l.y < -50) { l.y = skyH + 40; l.x = 30 + Math.random() * (skyW - 60); }
+    drawLantern(l, tm);
+  }
+}
+new IntersectionObserver(([e]) => { skyVisible = e.isIntersecting; if (skyVisible && !skyW) { sizeSky(); syncLanterns(); } }).observe(sky);
+addEventListener('resize', () => { if (skyW) sizeSky(); });
+requestAnimationFrame(skyLoop);
+sky.addEventListener('click', (e) => {
+  const r = sky.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const hit = lanterns.find((l) => !l.demo && Math.hypot(l.hx - x, l.hy - y) < l.hr + 10);
+  if (!hit) { $('#skyCard').hidden = true; return; }
+  $('#skyCardText').textContent = hit.m.text; $('#skyCardName').textContent = '— ' + hit.m.name; $('#skyCard').hidden = false;
+});
+$('#skyName').value = localStorage.getItem('zr_name') || GUEST || '';
+$('#skySend').addEventListener('click', async () => {
+  const text = $('#skyWish').value.trim(), name = $('#skyName').value.trim();
+  if (!text) return toast(t('sky_err'), true);
+  if (!name) { $('#skyName').focus(); return toast(t('err_name'), true); }
+  const btn = $('#skySend'); btn.disabled = true;
+  try {
+    await api.addMessage({ name, relation: '', type: 'text', text, drawing: '', audio: '' });
+    localStorage.setItem('zr_name', name); $('#skyWish').value = '';
+    lanterns.push(makeLantern({ id: 'mine' + Date.now(), text, name }, true));
+    toast(S.moderation ? t('msg_pending') : t('sky_sent')); celebrate(false);
+  } catch (err) { console.error(err); toast(errMsg(err), true); }
+  btn.disabled = false;
+});
+
+// ============================================================
+//  تصويت لايف
+// ============================================================
+let votes = [], songs = [];
+const myVotes = JSON.parse(localStorage.getItem('zr_votes') || '{}');
+function renderPolls() {
+  const polls = (L('polls') || '').split('\n').map((l) => l.split('|').map((x) => x.trim()).filter(Boolean)).filter((l) => l.length >= 3).slice(0, 20);
+  $('#polls').hidden = !polls.length;
+  const nf = new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en');
+  $('#pollList').replaceChildren(...polls.map(([q, ...opts], pi) => {
+    const box = document.createElement('div'); box.className = 'poll';
+    const h = document.createElement('h3'); h.textContent = q; box.append(h);
+    const pv = votes.filter((v) => v.poll === pi), total = pv.length, voted = pi in myVotes;
+    opts.slice(0, 10).forEach((o, oi) => {
+      const n = pv.filter((v) => v.option === oi).length, pct = total ? Math.round((n / total) * 100) : 0;
+      const b = document.createElement('button'); b.className = 'poll-opt' + (myVotes[pi] === oi ? ' mine' : '');
+      b.innerHTML = '<i class="bar"></i><span></span><b></b>';
+      b.querySelector('span').textContent = o;
+      b.querySelector('b').textContent = voted ? pct + '%' : '';
+      if (voted) requestAnimationFrame(() => { b.querySelector('.bar').style.width = pct + '%'; });
+      b.disabled = voted;
+      b.addEventListener('click', async () => {
+        myVotes[pi] = oi; localStorage.setItem('zr_votes', JSON.stringify(myVotes));
+        votes = [...votes, { poll: pi, option: oi }]; renderPolls(); celebrate(false);
+        try { await api.addVote({ poll: pi, option: oi }); } catch (e) { console.warn(e); }
+      });
+      box.append(b);
+    });
+    const sm = document.createElement('small'); sm.textContent = t('votes_n', { n: nf.format(total) }); box.append(sm);
+    return box;
+  }));
+}
+
+// ============================================================
+//  طلبات الأغاني
+// ============================================================
+function renderSongs() {
+  $('#songList').replaceChildren(...songs.slice(0, 30).map((sg) => {
+    const li = document.createElement('li'); li.innerHTML = '<i class="fa-solid fa-compact-disc"></i><span></span><small></small>';
+    li.querySelector('span').textContent = sg.song; li.querySelector('small').textContent = sg.name; return li;
+  }));
+}
+$('#songBy').value = localStorage.getItem('zr_name') || GUEST || '';
+$('#songSend').addEventListener('click', async () => {
+  const song = $('#songName').value.trim(), name = $('#songBy').value.trim();
+  if (song.length < 2) return toast(t('song_err'), true);
+  if (!name) { $('#songBy').focus(); return toast(t('err_name'), true); }
+  const btn = $('#songSend'); btn.disabled = true;
+  try { await api.addSong({ name, song }); $('#songName').value = ''; localStorage.setItem('zr_name', name); toast(t('song_sent')); }
+  catch (err) { console.error(err); toast(errMsg(err), true); }
+  btn.disabled = false;
+});
+
+// ============================================================
+//  كبسولة الزمن
+// ============================================================
+function capsuleOpenMs() {
+  if (S.capsuleDate) return eventTime(S.capsuleDate);
+  const ev = eventTime(); return ev ? ev + 365 * 864e5 : null;
+}
+function renderCapsuleText() {
+  const ms = capsuleOpenMs();
+  const d = ms ? fmt(ms, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  $('#capLead').textContent = t('cap_lead', { d });
+  $('#capDoneText').textContent = t('cap_done_text', { d });
+}
+$('#capName').value = localStorage.getItem('zr_name') || GUEST || '';
+$('#capSend').addEventListener('click', async () => {
+  const text = $('#capText').value.trim(), name = $('#capName').value.trim();
+  if (!text) return toast(t('cap_err'), true);
+  if (!name) { $('#capName').focus(); return toast(t('err_name'), true); }
+  const btn = $('#capSend'); btn.disabled = true;
+  try {
+    await api.addCapsule({ name, text });
+    localStorage.setItem('zr_name', name);
+    $('#capsuleBox').hidden = true; $('#capSealed').hidden = false; celebrate(false);
+  } catch (err) { console.error(err); toast(errMsg(err), true); }
+  btn.disabled = false;
+});
+
+// ============================================================
 //  سكرول ناعم + شريط التقدّم + بارالاكس
 // ============================================================
 let lenis = null;
@@ -992,13 +1275,12 @@ new MutationObserver(() => { if (lenis) $('#lightbox').hidden ? lenis.start() : 
 if (DEMO) $('#demoBanner').hidden = false;
 if (OFFLINE) { $('#demoBanner').hidden = false; $('#demoBanner').lastElementChild.textContent = lang === 'ar' ? 'تعذّر الاتصال بالسيرفر — جرّب تحدّث الصفحة' : 'Could not reach the server — try refreshing'; }
 api.watchSettings((s) => { S = s; render(); decideIntro(); updSticky(); });
-api.watchCouple((list) => { couple = list; renderCouple(); });
+api.watchCouple((list) => { couple = list; renderCouple(); updateHeroImages(); });
+api.watchHearts(onHearts);
+api.watchVotes((l) => { votes = l; renderPolls(); });
+api.watchSongs((l) => { songs = l; renderSongs(); });
 api.watchQuiz((list) => { leaders = list; renderLeaders(); });
 if (GUEST && !sessionStorage.getItem('zr_tracked')) { sessionStorage.setItem('zr_tracked', '1'); api.trackOpen(GUEST).catch(() => {}); }
-api.watchMedia((m) => {
-  const bg = $('#heroBg');
-  if (m.hero) { bg.style.backgroundImage = `url("${m.hero}")`; bg.classList.add('on'); }
-  else bg.classList.remove('on');
-});
-api.watchMessages(false, (list) => { messages = list; renderWall(); });
+api.watchMedia((m) => { mediaHero = m.hero || ''; updateHeroImages(); });
+api.watchMessages(false, (list) => { messages = list; renderWall(); syncLanterns(); });
 api.watchPhotos(false, (list) => { photos = list; renderGallery(); });

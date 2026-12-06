@@ -78,6 +78,39 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // عدّاد قلوب لايف — أي ضيف يزوّده من 1 لـ 20 بس
+    match /stats/hearts {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['count']) && request.resource.data.count is int
+        && request.resource.data.count >= 1 && request.resource.data.count <= 20;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count'])
+        && request.resource.data.count > resource.data.count && request.resource.data.count <= resource.data.count + 20;
+    }
+
+    // كبسولة الزمن — الضيف يكتب بس، والأدمن بس اللي يقرا
+    match /capsules/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['name', 'text', 'createdAt'])
+        && str(request.resource.data.name, 1, 40) && str(request.resource.data.text, 1, 800) && stamped();
+    }
+
+    // تصويت لايف
+    match /votes/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['poll', 'option', 'createdAt'])
+        && request.resource.data.poll is int && request.resource.data.poll >= 0 && request.resource.data.poll < 20
+        && request.resource.data.option is int && request.resource.data.option >= 0 && request.resource.data.option < 10 && stamped();
+      allow delete: if isAdmin();
+    }
+
+    // طلبات الأغاني للدي جي
+    match /songs/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['name', 'song', 'createdAt'])
+        && str(request.resource.data.name, 1, 40) && str(request.resource.data.song, 2, 120) && stamped();
+      allow delete: if isAdmin();
+    }
+
     // نتايج الكويز (لوحة الأوائل)
     match /quiz/{id} {
       allow read: if true;

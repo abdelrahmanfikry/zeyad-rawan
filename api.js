@@ -2,7 +2,7 @@
 //  طبقة البيانات: Firebase (لو متظبط) أو وضع تجريبي على الجهاز
 //  الموقع ولوحة التحكم بيكلموا الملف ده بس — مفيش Firebase مباشر في أي مكان تاني
 // ============================================================
-import { FIREBASE_CONFIG, USE_FIREBASE_STORAGE, DEFAULT_SETTINGS } from './config.js?v=10';
+import { FIREBASE_CONFIG, USE_FIREBASE_STORAGE, DEFAULT_SETTINGS } from './config.js?v=11';
 
 const configured = (c) =>
   !!(c && c.apiKey && c.projectId && !/your-|YOUR_/i.test(c.apiKey + c.projectId));
@@ -120,6 +120,17 @@ function demoBackend() {
     updatePhoto: async (id, p) => patch('photos', id, p),
     deletePhoto: async (p) => { localStorage.removeItem(K + 'photoFiles_' + p.id); remove('photos', p.id); },
 
+    addVote: async (v) => write('votes', [...list('votes'), { ...v, id: newId(), createdAt: Date.now() }]),
+    watchVotes: (cb) => watch('votes', () => cb(list('votes'))),
+    clearVotes: async () => write('votes', []),
+    addSong: async (v) => write('songs', [...list('songs'), { ...v, id: newId(), createdAt: Date.now() }]),
+    watchSongs: (cb) => watch('songs', () => cb(list('songs').sort(byNewest))),
+    deleteSong: async (id) => remove('songs', id),
+    watchHearts: (cb) => watch('hearts', () => cb(read('hearts', 0))),
+    addHearts: async (n) => write('hearts', read('hearts', 0) + n),
+    addCapsule: async (c) => write('capsules', [...list('capsules'), { ...c, id: newId(), createdAt: Date.now() }]),
+    watchCapsules: (cb) => watch('capsules', () => cb(list('capsules').sort(byNewest))),
+    deleteCapsule: async (id) => remove('capsules', id),
     addQuiz: async (q) => write('quiz', [...list('quiz'), { ...q, id: newId(), createdAt: Date.now() }]),
     watchQuiz: (cb) => watch('quiz', () => cb(list('quiz').sort((a, b) => b.score / b.total - a.score / a.total || a.createdAt - b.createdAt))),
     deleteQuiz: async (id) => remove('quiz', id),
@@ -238,6 +249,21 @@ async function firebaseBackend() {
       await b.commit();
     },
 
+    addVote: (v) => setDoc(doc(collection(db, 'votes')), { poll: v.poll | 0, option: v.option | 0, createdAt: serverTimestamp() }),
+    watchVotes: (cb) => live(collection(db, 'votes'), cb),
+    clearVotes: async () => { const snap = await fs.getDocs(collection(db, 'votes')); const b = writeBatch(db); snap.docs.slice(0, 450).forEach((d) => b.delete(d.ref)); await b.commit(); },
+    addSong: (v) => setDoc(doc(collection(db, 'songs')), { name: v.name, song: v.song, createdAt: serverTimestamp() }),
+    watchSongs: (cb) => live(collection(db, 'songs'), cb),
+    deleteSong: (id) => deleteDoc(doc(db, 'songs', id)),
+    watchHearts: (cb) => onSnapshot(doc(db, 'stats', 'hearts'), (d) => cb(d.data()?.count || 0), () => cb(0)),
+    addHearts: async (n) => {
+      const ref = doc(db, 'stats', 'hearts'); n = Math.max(1, Math.min(20, n | 0));
+      try { await updateDoc(ref, { count: increment(n) }); }
+      catch { try { await setDoc(ref, { count: n }); } catch (e) { console.warn(e); } }
+    },
+    addCapsule: (c) => setDoc(doc(collection(db, 'capsules')), { name: c.name, text: c.text, createdAt: serverTimestamp() }),
+    watchCapsules: (cb) => live(collection(db, 'capsules'), cb),
+    deleteCapsule: (id) => deleteDoc(doc(db, 'capsules', id)),
     addQuiz: (q) => setDoc(doc(collection(db, 'quiz')), { name: q.name, score: q.score | 0, total: q.total | 0, createdAt: serverTimestamp() }),
     watchQuiz: (cb) => onSnapshot(collection(db, 'quiz'), (snap) => cb(rows(snap).sort((a, b) => b.score / b.total - a.score / a.total || a.createdAt - b.createdAt)), () => cb([])),
     deleteQuiz: (id) => deleteDoc(doc(db, 'quiz', id)),

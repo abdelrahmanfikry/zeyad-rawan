@@ -12,12 +12,12 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231c1814'/%3E%3Ctext x='32' y='42' font-size='26' text-anchor='middle' fill='%23c9a86a' font-family='Georgia'%3EZ%26amp;R%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Aref+Ruqaa:wght@400;700&family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="site.css?v=10">
+  <link rel="stylesheet" href="site.css?v=11">
 </head>
 <body class="locked">
   <!-- ================= INTRO (ظرف الدعوة) ================= -->
@@ -49,6 +49,7 @@
   <div class="announce" id="announce" hidden><i class="fa-solid fa-bullhorn"></i> <span id="announceText"></span><button id="announceX" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
 
   <div class="floaters">
+    <button class="fab fab-heart" id="heartBtn" hidden aria-label="Send love"><i class="fa-solid fa-heart"></i><b id="heartCount">0</b></button>
     <button class="fab" id="musicBtn" hidden aria-label="Music"><i class="fa-solid fa-music"></i><span class="eq"><i></i><i></i><i></i></span></button>
     <a class="fab fab-wa" id="waContact" hidden target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
   </div>
@@ -81,6 +82,7 @@
     <canvas class="sparkles" id="sparkles" aria-hidden="true"></canvas>
     <svg class="floral floral-tl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral"/></svg>
     <svg class="floral floral-br" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral"/></svg>
+    <div class="hero-arch" id="heroArch"><img id="heroArchImg" alt=""><span class="arch-mono" data-bind="monogram">Z&amp;R</span></div>
     <div class="hero-inner">
       <p class="hero-to" id="heroTo" hidden></p>
       <p class="eyebrow">SAVE THE DATE</p>
@@ -94,10 +96,13 @@
 
       <div class="ornament" aria-hidden="true"><span></span><i>✦</i><span></span></div>
 
+      <div class="scratch-wrap" id="scratchWrap">
       <div class="date-row" id="dateRow">
         <span class="dr-side" id="drWeek"></span>
         <span class="dr-mid"><b id="drDay">07</b><small id="drMonth">NOV</small></span>
         <span class="dr-side" id="drYear"></span>
+      </div>
+      <canvas class="scratch" id="scratch" hidden></canvas>
       </div>
       <p class="hero-date" data-bind="dateLong"></p>
 
@@ -263,6 +268,24 @@
     </div>
   </section>
 
+  <!-- ================= SKY OF WISHES ================= -->
+  <section id="sky" class="section section-sky">
+    <canvas class="sky-canvas" id="skyCanvas"></canvas>
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Wishes Sky">
+        <p class="kicker" data-i18n="sky_kicker">كل أمنية فانوس</p>
+        <h2 data-i18n="sky_title">سما الأمنيات</h2>
+        <p class="lead" data-i18n="sky_lead">اكتب أمنيتك للعروسين وأطلقها فانوس في السما — واضغط على أي فانوس تقرا أمنيته</p>
+      </header>
+      <div class="sky-form reveal">
+        <input id="skyWish" maxlength="140" data-i18n-ph="sky_ph" placeholder="أمنيتك للعروسين…">
+        <input id="skyName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <button class="btn btn-gold" id="skySend"><i class="fa-solid fa-fire-flame-curved"></i> <span data-i18n="sky_send">أطلق الفانوس</span></button>
+      </div>
+      <div class="sky-card" id="skyCard" hidden><p id="skyCardText"></p><b id="skyCardName"></b></div>
+    </div>
+  </section>
+
   <!-- ================= MESSAGES ================= -->
   <section id="messages" class="section">
     <div class="container">
@@ -397,6 +420,52 @@
     </div>
   </section>
 
+  <!-- ================= LIVE POLLS ================= -->
+  <section id="polls" class="section" hidden>
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="Vote">
+        <p class="kicker"><span class="live-dot"></span> <span data-i18n="poll_kicker">تصويت لايف</span></p>
+        <h2 data-i18n="poll_title">رأيك يهمنا 😄</h2>
+      </header>
+      <div class="polls" id="pollList"></div>
+    </div>
+  </section>
+
+  <!-- ================= SONG REQUESTS ================= -->
+  <section id="songs" class="section section-dark">
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="Playlist">
+        <p class="kicker" data-i18n="song_kicker">للدي جي</p>
+        <h2 data-i18n="song_title">اطلب أغنيتك</h2>
+        <p class="lead" data-i18n="song_lead">عاوز تسمع أغنية معيّنة في الحفل؟ اكتبها وهتوصل للدي جي</p>
+      </header>
+      <div class="song-form reveal">
+        <input id="songName" maxlength="120" data-i18n-ph="song_ph" placeholder="اسم الأغنية والمطرب…">
+        <input id="songBy" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <button class="btn btn-gold" id="songSend"><i class="fa-solid fa-music"></i> <span data-i18n="song_send">ابعت الطلب</span></button>
+      </div>
+      <ul class="song-list" id="songList"></ul>
+    </div>
+  </section>
+
+  <!-- ================= TIME CAPSULE ================= -->
+  <section id="capsule" class="section section-capsule">
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="Time Capsule">
+        <p class="kicker" data-i18n="cap_kicker">رسالة للمستقبل</p>
+        <h2 data-i18n="cap_title">كبسولة الزمن</h2>
+        <p class="lead" id="capLead"></p>
+      </header>
+      <div class="capsule-box reveal" id="capsuleBox">
+        <div class="cap-orb"><i class="fa-solid fa-hourglass-half"></i></div>
+        <textarea id="capText" maxlength="800" rows="4" data-i18n-ph="cap_ph" placeholder="اكتب رسالة هيقروها العروسين بعد سنة…"></textarea>
+        <input id="capName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <button class="btn btn-gold" id="capSend"><i class="fa-solid fa-lock"></i> <span data-i18n="cap_send">اقفل الكبسولة</span></button>
+      </div>
+      <div class="cap-sealed" id="capSealed" hidden><div class="cap-orb sealed"><i class="fa-solid fa-lock"></i></div><h3 data-i18n="cap_done">اتقفلت كبسولتك 🤍</h3><p id="capDoneText"></p></div>
+    </div>
+  </section>
+
   <!-- ================= FAQ ================= -->
   <section id="faq" class="section" hidden>
     <div class="container narrow">
@@ -455,6 +524,7 @@
   </svg>
 
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script type="module" src="site.js?v=10"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+  <script type="module" src="site.js?v=11"></script>
 </body>
 </html>
