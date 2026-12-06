@@ -761,8 +761,8 @@ body.tpl-modern .intro { background: var(--ivory); }
 body.tpl-modern .seal { background: var(--ink); color: #fff; }
 
 /* ---------- اخدش التاريخ ---------- */
-.scratch-wrap { position: relative; display: inline-block; margin: 0 auto; }
-.scratch { position: absolute; inset: -6px -14px; width: calc(100% + 28px); height: calc(100% + 12px); border-radius: 14px; cursor: grab; touch-action: none; z-index: 3; transition: opacity .8s; }
+.scratch-wrap { position: relative; display: inline-block; margin: 0 auto; max-width: 100%; }
+.scratch { position: absolute; inset: -6px -6px; width: calc(100% + 12px); height: calc(100% + 12px); max-width: calc(100vw - 24px); border-radius: 14px; cursor: grab; touch-action: none; z-index: 3; transition: opacity .8s; }
 .scratch.gone { opacity: 0; pointer-events: none; }
 
 /* ---------- قلوب لايف ---------- */
@@ -820,3 +820,23 @@ body.tpl-modern .seal { background: var(--ink); color: #fff; }
 .song-list li small { opacity: .6; }
 body.tpl-ivory .song-form input { border-color: var(--line); background: var(--paper); }
 body.tpl-ivory .song-list li { background: var(--paper); }
+
+/* الطقس */
+.weather-card p b { font-size: 1.6rem; font-family: var(--f-en); color: var(--gold-deep); margin-inline-end: 8px; }
+.weather-card .wx { font-size: 2rem; vertical-align: middle; margin-inline-end: 6px; }
+/* تحدي الصور */
+.hunt-progress { position: relative; height: 34px; border-radius: 999px; background: var(--paper); border: 1px solid rgba(var(--gold-rgb), .35); overflow: hidden; margin-bottom: 18px; }
+.hunt-progress i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold-deep)); transition: width .6s var(--ease); }
+[dir="rtl"] .hunt-progress i { inset: 0 0 0 auto; }
+.hunt-progress span { position: relative; display: grid; place-items: center; height: 100%; font-weight: 500; font-size: .9rem; }
+.hunt { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.hunt li { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); transition: .25s; }
+.hunt li .n { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; border: 1px dashed var(--gold); color: var(--gold-deep); font-size: .85rem; }
+.hunt li span { flex: 1; line-height: 1.5; }
+.hunt li button { width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--gold); flex-shrink: 0; }
+.hunt li.done { border-color: rgba(var(--gold-rgb), .6); background: rgba(var(--gold-rgb), .08); }
+.hunt li.done .n { background: var(--gold); color: #fff; border-style: solid; }
+.hunt li.done span { text-decoration: line-through; text-decoration-color: rgba(var(--gold-rgb), .7); }
+/* قايمة الأغاني */
+.playlist-frame { border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
+.playlist-frame iframe { width: 100%; height: 420px; border: 0; display: block; }

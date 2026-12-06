@@ -1,4 +1,4 @@
-import { api, DEMO, OFFLINE, makeImageVariants, normName, slugKey } from './api.js?v=11';
+import { api, DEMO, OFFLINE, makeImageVariants, normName, slugKey } from './api.js?v=12';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -292,6 +292,7 @@ const PANELS = [
       F('povAr', 'جملة الـ POV (عربي)', { type: 'area' }), F('povEn', 'POV (English)', { type: 'area', dir: 'ltr' })]],
     ['الموعد والمكان', [F('eventDate', 'تاريخ ووقت الخطوبة (بتوقيت القاهرة)', { type: 'datetime-local' }), F('weddingDate', 'تاريخ ووقت الفرح (اختياري)', { type: 'datetime-local', hint: 'بعد الخطوبة العدّاد بيتحوّل لعدّاد الفرح، وبعد الفرح بيعد «مرّ على جوازنا»' }), F('mapQuery', 'البحث في الخريطة', { hint: 'اسم القاعة زي ما بيظهر في Google Maps' }),
       F('venueAr', 'اسم المكان (عربي)'), F('venueEn', 'Venue (English)', { dir: 'ltr' }), F('addressAr', 'العنوان (عربي)'), F('addressEn', 'Address (English)', { dir: 'ltr' }),
+      F('weatherOn', 'طقس يوم الحفل', { type: 'switch', hint: 'بيظهر لوحده قبل الحفل بأسبوعين' }), F('weatherLat', 'خط العرض للطقس', { dir: 'ltr', type: 'number' }), F('weatherLon', 'خط الطول للطقس', { dir: 'ltr', type: 'number', hint: 'الافتراضي طلخا' }),
       F('dressCodeAr', 'الدريس كود (عربي) — اختياري'), F('dressCodeEn', 'Dress code (English)', { dir: 'ltr' })]],
     ['الروابط', [F('instagram', 'حساب إنستجرام (من غير @)', { dir: 'ltr' }), F('hashtag', 'الهاشتاج', { dir: 'ltr' }), F('siteUrl', 'رابط الموقع (للـ QR)', { dir: 'ltr', type: 'url' }),
       F('contactWhatsapp', 'رقم واتساب للاستفسارات (زرار عائم)', { dir: 'ltr', hint: 'مثال: 01012345678 — سيبه فاضي لإخفاء الزرار' })]]
@@ -315,6 +316,8 @@ const PANELS = [
     ['برنامج الحفل', [F('programAr', 'البرنامج (عربي) — كل سطر: الوقت | الفقرة', { type: 'area', rows: 6, hint: 'مثال: 20:00 | دخول العروسين' }), F('programEn', 'Programme (English)', { type: 'area', rows: 6, dir: 'ltr' })]],
     ['قصة حبنا', [F('loveStoryAr', 'كل سطر: التاريخ | العنوان | وصف قصير', { type: 'area', rows: 5, hint: 'مثال: 2024 | طلب الإيد | قال الكلمة وقلبي قال نعم' }), F('loveStoryEn', 'Date | Title | Short text', { type: 'area', rows: 5, dir: 'ltr' })]],
     ['الكويز', [F('quizAr', 'كل سطر: السؤال | الإجابة الصح | غلط | غلط', { type: 'area', rows: 5, hint: 'الإجابات بتتلخبط لوحدها — أول إجابة هي الصح دايمًا' }), F('quizEn', 'Question | Correct | Wrong | Wrong', { type: 'area', rows: 5, dir: 'ltr' }), { custom: 'quizResults' }]],
+    ['تحدي الصور', [F('huntAr', 'كل سطر مهمة تصوير', { type: 'area', rows: 5, hint: 'كل صورة بتترفع للمعرض باسم المهمة' }), F('huntEn', 'One task per line', { type: 'area', rows: 5, dir: 'ltr' })]],
+    ['قايمة أغانينا', [F('playlistUrl', 'لينك قايمة Spotify أو YouTube playlist', { dir: 'ltr', type: 'url', hint: 'سيبه فاضي لإخفاء القسم' })]],
     ['تصويت لايف', [F('pollsAr', 'كل سطر: السؤال | اختيار | اختيار | ...', { type: 'area', rows: 4 }), F('pollsEn', 'Question | Option | Option', { type: 'area', rows: 4, dir: 'ltr' })]],
     ['كبسولة الزمن', [F('capsuleDate', 'تاريخ فتح الكبسولة (اختياري)', { type: 'datetime-local', hint: 'الافتراضي: بعد الخطوبة بسنة — الرسايل بتظهرلك في «التفاعل»' })]],
     ['البث المباشر', [F('liveUrl', 'لينك البث (يوتيوب أو فيسبوك)', { dir: 'ltr', type: 'url', hint: 'لينك يوتيوب بيتعرض جوه الموقع، وأي لينك تاني بيظهر زرار — سيبه فاضي لإخفاء القسم' })]],
@@ -352,7 +355,7 @@ const LABELS = [
   ['since_engagement', 'فوق العدّاد بعد الخطوبة', 'مرّ على خطوبتنا', 'Engaged for'],
   ['started', 'بعد بدء الحفل', 'بدأ الحفل 🎉 نورتونا', 'The celebration has begun 🎉'], ['ended', 'بعد انتهاء الحفل', 'شكرًا لمشاركتنا أجمل ليلة 🤍', 'Thank you for celebrating with us 🤍']
 ];
-const SECTION_NAMES = { story: 'جملة الـ POV', couple: 'صور العروسين', event: 'تفاصيل الحفل والخريطة', program: 'برنامج الحفل', rsvp: 'تأكيد الحضور', messages: 'دفتر التهاني', photos: 'رفع الصور والمعرض', faq: 'الأسئلة الشائعة', seating: 'ابحث عن ترابيزتك', lovestory: 'قصة حبنا', live: 'البث المباشر', frame: 'إطار الصور', quiz: 'الكويز', sky: 'سما الأمنيات (فوانيس)', polls: 'تصويت لايف', songs: 'طلبات الأغاني', capsule: 'كبسولة الزمن' };
+const SECTION_NAMES = { story: 'جملة الـ POV', couple: 'صور العروسين', event: 'تفاصيل الحفل والخريطة', program: 'برنامج الحفل', rsvp: 'تأكيد الحضور', messages: 'دفتر التهاني', photos: 'رفع الصور والمعرض', faq: 'الأسئلة الشائعة', seating: 'ابحث عن ترابيزتك', lovestory: 'قصة حبنا', live: 'البث المباشر', frame: 'إطار الصور', quiz: 'الكويز', sky: 'سما الأمنيات (فوانيس)', polls: 'تصويت لايف', songs: 'طلبات الأغاني', capsule: 'كبسولة الزمن', hunt: 'تحدي الصور', playlist: 'قايمة أغانينا' };
 const ALL_FIELDS = PANELS.flatMap((p) => p[3].flatMap((g) => g[1])).filter((f) => f.k);
 
 let media = {}, couple = [], dirty = false, panel = 'info', secOrder = [], secHidden = new Set();
@@ -364,7 +367,7 @@ function fieldHtml(f) {
   if (f.type === 'area') ctl = `<textarea name="${f.k}" rows="${f.rows || 2}" ${dir}>${esc(v)}</textarea>`;
   else if (f.type === 'select') ctl = `<select name="${f.k}">${f.options.map(([o, l]) => `<option value="${o}" ${o === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   else if (f.type === 'color') ctl = `<div class="color-row"><input type="color" name="${f.k}" value="${esc(v)}"><code>${esc(v)}</code></div>`;
-  else ctl = `<input name="${f.k}" type="${f.type || 'text'}" value="${esc(v)}" ${dir} ${f.type === 'number' ? 'min="1" max="20"' : ''}>`;
+  else ctl = `<input name="${f.k}" type="${f.type || 'text'}" value="${esc(v)}" ${dir} ${f.k === 'maxGuests' ? 'min="1" max="20"' : f.type === 'number' ? 'step="any"' : ''}>`;
   return `<label class="f ${f.type === 'area' ? 'wide' : ''}"><span>${f.label}</span>${ctl}${f.hint ? `<small>${f.hint}</small>` : ''}</label>`;
 }
 function customHtml(c) {
@@ -397,7 +400,7 @@ function customHtml(c) {
 }
 function renderSettings() {
   if (dirty) return; // متكتبش فوق تعديلات لسه متحفظتش
-  const all = ['story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'sky', 'messages', 'photos', 'frame', 'quiz', 'polls', 'songs', 'capsule', 'faq'];
+  const all = ['story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'sky', 'messages', 'photos', 'frame', 'quiz', 'hunt', 'polls', 'songs', 'playlist', 'capsule', 'faq'];
   secOrder = [...(S.sectionOrder || []), ...all].filter((v, i, a) => a.indexOf(v) === i && all.includes(v));
   secHidden = new Set(S.sectionHidden || []);
   $('#settingsForm').innerHTML = `<nav class="subnav">${PANELS.map(([id, t, ic]) => `<button type="button" data-panel="${id}" class="${id === panel ? 'on' : ''}"><i class="${ic}"></i> ${t}</button>`).join('')}</nav>`
@@ -493,7 +496,7 @@ async function save() {
   const f = $('#settingsForm'), out = {};
   ALL_FIELDS.forEach((fd) => {
     const el = f.elements[fd.k]; if (!el) return;
-    out[fd.k] = fd.type === 'switch' ? el.checked : fd.type === 'number' ? Math.max(1, Math.min(20, +el.value || 10)) : el.value.trim();
+    out[fd.k] = fd.type === 'switch' ? el.checked : fd.k === 'maxGuests' ? Math.max(1, Math.min(20, +el.value || 10)) : fd.type === 'number' ? +el.value : el.value.trim();
   });
   out.sectionOrder = secOrder; out.sectionHidden = [...secHidden];
   const tp = f.querySelector('[name=template]:checked'); if (tp) out.template = tp.value;

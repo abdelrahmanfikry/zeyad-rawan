@@ -1,4 +1,4 @@
-import { api, DEMO, OFFLINE, normName as nn } from './api.js?v=11';
+import { api, DEMO, OFFLINE, normName as nn } from './api.js?v=12';
 
 // ============================================================
 //  الترجمة (عربي / إنجليزي)
@@ -38,6 +38,7 @@ const T = {
     voice: 'صوتية', voices: 'صوتية', rec_hint: 'اضغط وسجّل تهنئتك بصوتك (لحد 30 ثانية)', rec_on: 'بيسجّل… اضغط تاني للإيقاف', rec_done: 'اسمع تسجيلك وابعته', err_voice: 'سجّل تهنئتك الأول', err_mic: 'مش قادرين نوصل للمايك — اسمح بالإذن', voice_msg: 'تهنئة صوتية',
     sky_kicker: 'كل أمنية فانوس', sky_title: 'سما الأمنيات', sky_lead: 'اكتب أمنيتك للعروسين وأطلقها فانوس في السما — واضغط على أي فانوس تقرا أمنيته', sky_ph: 'أمنيتك للعروسين…', sky_send: 'أطلق الفانوس', sky_sent: 'فانوسك طار في السما 🏮', sky_err: 'اكتب أمنيتك الأول',
     cap_kicker: 'رسالة للمستقبل', cap_title: 'كبسولة الزمن', cap_lead: 'اكتب رسالة متقفلة للعروسين — مش هيقروها غير يوم {d} 🤍', cap_ph: 'اكتب رسالة هيقروها العروسين بعد سنة…', cap_send: 'اقفل الكبسولة', cap_done: 'اتقفلت كبسولتك 🤍', cap_done_text: 'هتتفتح يوم {d}. شكرًا إنك جزء من حكايتهم.', cap_err: 'اكتب رسالتك الأول',
+    weather: 'الطقس المتوقع', hunt_kicker: 'تحدي الليلة', hunt_title: 'تحدي الصور 📸', hunt_lead: 'خلّص المهام دي وصوّرها — كل صورة بتروح لمعرض الحفل على طول', hunt_done: '{d} من {n} مهام', hunt_all: 'خلّصت التحدي كله 🏆', pl_kicker: 'موسيقانا', pl_title: 'قايمة أغانينا',
     poll_kicker: 'تصويت لايف', poll_title: 'رأيك يهمنا 😄', votes_n: '{n} صوت', song_kicker: 'للدي جي', song_title: 'اطلب أغنيتك', song_lead: 'عاوز تسمع أغنية معيّنة في الحفل؟ اكتبها وهتوصل للدي جي', song_ph: 'اسم الأغنية والمطرب…', song_send: 'ابعت الطلب', song_sent: 'طلبك وصل للدي جي 🎶', song_err: 'اكتب اسم الأغنية',
     scratch_hint: 'اخدش هنا ✨ واكتشف الموعد', hearts_sent: 'وصّلت حبك 💗',
     until_engagement: 'باقي على الخطوبة', until_wedding: 'باقي على الفرح 💍', since_engagement: 'مرّ على خطوبتنا', since_wedding: 'مرّ على جوازنا 🤍',
@@ -77,6 +78,7 @@ const T = {
     voice: 'Voice', voices: 'Voice', rec_hint: 'Tap and record your wishes (up to 30s)', rec_on: 'Recording… tap again to stop', rec_done: 'Listen and send', err_voice: 'Record your wishes first', err_mic: "Couldn't access the microphone", voice_msg: 'Voice wishes',
     sky_kicker: 'Every wish is a lantern', sky_title: 'Sky of Wishes', sky_lead: 'Write a wish and release it as a lantern — tap any lantern to read it', sky_ph: 'Your wish for the couple…', sky_send: 'Release lantern', sky_sent: 'Your lantern is flying 🏮', sky_err: 'Write your wish first',
     cap_kicker: 'A letter to the future', cap_title: 'Time Capsule', cap_lead: "Write a sealed note — they'll only open it on {d} 🤍", cap_ph: "Write a note they'll read in a year…", cap_send: 'Seal the capsule', cap_done: 'Your capsule is sealed 🤍', cap_done_text: "It opens on {d}. Thank you for being part of their story.", cap_err: 'Write your note first',
+    weather: 'Forecast', hunt_kicker: "Tonight's challenge", hunt_title: 'Photo Hunt 📸', hunt_lead: 'Complete these shots — every photo goes straight to the gallery', hunt_done: '{d} of {n} done', hunt_all: 'Challenge complete 🏆', pl_kicker: 'Our music', pl_title: 'Our Playlist',
     poll_kicker: 'Live poll', poll_title: 'Cast Your Vote 😄', votes_n: '{n} votes', song_kicker: 'For the DJ', song_title: 'Request a Song', song_lead: 'Want to hear a song at the party? Send it to the DJ', song_ph: 'Song and artist…', song_send: 'Send request', song_sent: 'Sent to the DJ 🎶', song_err: 'Write the song name',
     scratch_hint: 'Scratch here ✨ to reveal the date', hearts_sent: 'Love sent 💗',
     until_engagement: 'Counting down to our engagement', until_wedding: 'Counting down to our wedding 💍', since_engagement: 'Engaged for', since_wedding: 'Married for 🤍',
@@ -174,12 +176,12 @@ function applyTheme() {
 const NAV_FOR = { event: 'event', rsvp: 'rsvp', messages: 'messages', photos: 'photos' };
 function applySections() {
   const footer = $('.footer');
-  let order = [...(S.sectionOrder || []), 'story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'sky', 'messages', 'photos', 'frame', 'quiz', 'polls', 'songs', 'capsule', 'faq']
+  let order = [...(S.sectionOrder || []), 'story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'sky', 'messages', 'photos', 'frame', 'quiz', 'hunt', 'polls', 'songs', 'playlist', 'capsule', 'faq']
     .filter((v, i, a) => a.indexOf(v) === i);
   const hidden = new Set(S.sectionHidden || []);
   // وضع يوم الحفل: الصور والتهاني والترابيزة فوق، والحضور بيختفي
   if (isEventDay()) {
-    order = ['live', 'photos', 'frame', 'sky', 'seating', 'messages', ...order.filter((x) => !['live', 'photos', 'frame', 'sky', 'seating', 'messages'].includes(x))];
+    order = ['live', 'hunt', 'photos', 'frame', 'sky', 'seating', 'messages', ...order.filter((x) => !['live', 'hunt', 'photos', 'frame', 'sky', 'seating', 'messages'].includes(x))];
     hidden.add('rsvp');
   }
   if (isAfterEvent()) hidden.add('rsvp');
@@ -242,6 +244,9 @@ function render() {
   drawFrame();
   renderCapsuleText();
   renderPolls();
+  renderHunt();
+  renderPlaylist();
+  loadWeather();
   $('#heartBtn').hidden = S.heartsOn === false;
   initScratch();
   document.documentElement.lang = lang;
@@ -1016,7 +1021,8 @@ function initScratch() {
     x.fillStyle = g; x.fillRect(0, 0, r.width, r.height);
     for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * 0.35})`; x.fillRect(Math.random() * r.width, Math.random() * r.height, 1.5, 1.5); }
     x.fillStyle = '#3b2a12'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = `500 ${Math.max(14, r.height * 0.2)}px "IBM Plex Sans Arabic", sans-serif`;
+    let fs = Math.max(13, r.height * 0.2);
+    do { x.font = `500 ${fs}px "IBM Plex Sans Arabic", sans-serif`; fs -= 1; } while (x.measureText(t('scratch_hint')).width > r.width * 0.88 && fs > 11);
     x.fillText(t('scratch_hint'), r.width / 2, r.height / 2);
   };
   requestAnimationFrame(draw);
@@ -1184,6 +1190,77 @@ function renderPolls() {
     const sm = document.createElement('small'); sm.textContent = t('votes_n', { n: nf.format(total) }); box.append(sm);
     return box;
   }));
+}
+
+// ============================================================
+//  طقس يوم الحفل (Open-Meteo — مجاني ومن غير مفتاح)
+// ============================================================
+let wxKey = '';
+const WX = [[0, '☀️', 'صحو', 'Clear'], [2, '🌤️', 'غائم جزئيًا', 'Partly cloudy'], [3, '☁️', 'غائم', 'Cloudy'], [48, '🌫️', 'شبورة', 'Fog'], [57, '🌦️', 'رذاذ', 'Drizzle'], [67, '🌧️', 'مطر', 'Rain'], [77, '❄️', 'تلج', 'Snow'], [82, '🌧️', 'زخات مطر', 'Showers'], [99, '⛈️', 'عاصفة رعدية', 'Thunderstorm']];
+async function loadWeather() {
+  const card = $('#weatherCard'), ev = eventTime();
+  const days = ev ? (ev - Date.now()) / 864e5 : -1;
+  if (S.weatherOn === false || days < -0.5 || days > 15) { card.hidden = true; return; }
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(ev);
+  const key = `${date}|${S.weatherLat}|${S.weatherLon}|${lang}`;
+  if (key === wxKey) return; wxKey = key;
+  try {
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${+S.weatherLat || 31.05}&longitude=${+S.weatherLon || 31.38}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Africa%2FCairo&start_date=${date}&end_date=${date}`;
+    const d = (await (await fetch(u)).json()).daily;
+    const code = d.weather_code[0], w = WX.find((x) => code <= x[0]) || WX[WX.length - 1];
+    const tmax = Math.round(d.temperature_2m_max[0]), tmin = Math.round(d.temperature_2m_min[0]), rain = d.precipitation_probability_max[0];
+    $('#weatherText').innerHTML = `<span class="wx">${w[1]}</span><b>${tmax}°</b><span></span>`;
+    $('#weatherText span:last-child').textContent = `${lang === 'ar' ? w[2] : w[3]} · ${tmin}°–${tmax}°${rain != null ? ` · ☔ ${rain}%` : ''}`;
+    card.hidden = false;
+  } catch (e) { console.warn('weather', e); card.hidden = true; }
+}
+
+// ============================================================
+//  تحدي الصور
+// ============================================================
+const huntDone = JSON.parse(localStorage.getItem('zr_hunt') || '{}');
+let huntItem = null;
+function renderHunt() {
+  const items = (L('hunt') || '').split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 24);
+  $('#hunt').hidden = !items.length || S.uploadsOpen === false;
+  const done = items.filter((x) => huntDone[x]).length;
+  $('#huntBar').style.width = items.length ? (done / items.length) * 100 + '%' : '0';
+  $('#huntCount').textContent = done === items.length && done ? t('hunt_all') : t('hunt_done', { d: done, n: items.length });
+  $('#huntList').replaceChildren(...items.map((it, i) => {
+    const li = document.createElement('li'); li.className = huntDone[it] ? 'done' : '';
+    li.innerHTML = `<span class="n">${huntDone[it] ? '✓' : i + 1}</span><span></span><button aria-label="Upload"><i class="fa-solid fa-camera"></i></button>`;
+    li.children[1].textContent = it;
+    li.querySelector('button').addEventListener('click', () => { huntItem = it; $('#huntFile').click(); });
+    return li;
+  }));
+}
+$('#huntFile').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !huntItem) return;
+  const name = (localStorage.getItem('zr_name') || GUEST || '').slice(0, 20);
+  try {
+    toast('⏳');
+    await api.addPhoto(f, { name: `${name ? name + ' · ' : ''}🎯 ${huntItem}`.slice(0, 40) });
+    huntDone[huntItem] = 1; localStorage.setItem('zr_hunt', JSON.stringify(huntDone));
+    renderHunt();
+    const items = (L('hunt') || '').split('\n').map((x) => x.trim()).filter(Boolean);
+    const all = items.every((x) => huntDone[x]);
+    celebrate(all); toast(all ? t('hunt_all') : (S.moderation ? t('up_pending', { n: 1 }) : t('up_done', { n: 1 })));
+  } catch (err) { console.error(err); toast(errMsg(err), true); }
+});
+
+// ============================================================
+//  قايمة أغانينا
+// ============================================================
+function renderPlaylist() {
+  const url = (S.playlistUrl || '').trim(), box = $('#playlistFrame');
+  $('#playlist').hidden = !url;
+  if (!url || box.dataset.url === url) return;
+  box.dataset.url = url;
+  const sp = url.match(/open\.spotify\.com\/(playlist|album|track)\/([\w]+)/);
+  const yt = url.match(/[?&]list=([\w-]+)/);
+  const src = sp ? `https://open.spotify.com/embed/${sp[1]}/${sp[2]}?theme=0` : yt ? `https://www.youtube.com/embed/videoseries?list=${yt[1]}` : '';
+  box.innerHTML = src ? `<iframe src="${src}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Playlist"></iframe>` : '';
+  if (!src) $('#playlist').hidden = true;
 }
 
 // ============================================================

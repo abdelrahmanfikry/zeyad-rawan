@@ -60,7 +60,7 @@ export const DEFAULT_SETTINGS = {
   shimmerOn: true,
 
   // ---- الأقسام (الترتيب + المخفي) ----
-  sectionOrder: ["story", "lovestory", "couple", "event", "program", "rsvp", "seating", "live", "sky", "messages", "photos", "frame", "quiz", "polls", "songs", "capsule", "faq"],
+  sectionOrder: ["story", "lovestory", "couple", "event", "program", "rsvp", "seating", "live", "sky", "messages", "photos", "frame", "quiz", "hunt", "polls", "songs", "playlist", "capsule", "faq"],
   sectionHidden: [],
 
   // ---- محتوى إضافي ----
@@ -93,6 +93,18 @@ export const DEFAULT_SETTINGS = {
   // ---- تصويت لايف: كل سطر "السؤال | اختيار | اختيار | ..." ----
   pollsAr: "مين هيعيّط الأول؟ | زياد | روان | الاتنين 😂\nمين هيرقص أكتر؟ | زياد | روان | العيلة كلها",
   pollsEn: "Who will cry first? | Zeyad | Rawan | Both 😂\nWho will dance the most? | Zeyad | Rawan | The whole family",
+
+  // ---- طقس يوم الحفل (Open-Meteo مجاني) ----
+  weatherOn: true,
+  weatherLat: 31.05,
+  weatherLon: 31.38,
+
+  // ---- قايمة أغانينا (لينك Spotify أو YouTube playlist) ----
+  playlistUrl: "",
+
+  // ---- تحدي الصور: كل سطر مهمة ----
+  huntAr: "صوّر العروسة وهي بتضحك\nسيلفي مع العريس\nصورة لأحلى رقصة\nصوّر تفصيلة في الديكور عجبتك\nصورة لأكبر حد في الحفلة\nصوّر لحظة لبس الدبل",
+  huntEn: "The bride laughing\nA selfie with the groom\nThe best dance move\nA décor detail you love\nThe eldest guest\nThe ring moment",
 
   // ---- بث مباشر (لينك يوتيوب أو فيسبوك) ----
   liveUrl: "",

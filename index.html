@@ -17,7 +17,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="site.css?v=11">
+  <link rel="stylesheet" href="site.css?v=12">
 </head>
 <body class="locked">
   <!-- ================= INTRO (ظرف الدعوة) ================= -->
@@ -178,6 +178,11 @@
             <i class="fa-solid fa-location-dot"></i>
             <h3 data-i18n="venue">المكان</h3>
             <p><strong data-bind="venue"></strong><br><span data-bind="address"></span></p>
+          </article>
+          <article class="info-card weather-card" id="weatherCard" hidden>
+            <i class="fa-solid fa-cloud-sun"></i>
+            <h3 data-i18n="weather">الطقس المتوقع</h3>
+            <p id="weatherText"></p>
           </article>
           <article class="info-card" id="dressCard" hidden>
             <i class="fa-solid fa-shirt"></i>
@@ -420,6 +425,20 @@
     </div>
   </section>
 
+  <!-- ================= PHOTO HUNT ================= -->
+  <section id="hunt" class="section section-soft" hidden>
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="Photo Hunt">
+        <p class="kicker" data-i18n="hunt_kicker">تحدي الليلة</p>
+        <h2 data-i18n="hunt_title">تحدي الصور 📸</h2>
+        <p class="lead" data-i18n="hunt_lead">خلّص المهام دي وصوّرها — كل صورة بتروح لمعرض الحفل على طول</p>
+      </header>
+      <div class="hunt-progress"><i id="huntBar"></i><span id="huntCount"></span></div>
+      <ul class="hunt" id="huntList"></ul>
+      <input type="file" id="huntFile" accept="image/*" capture="environment" hidden>
+    </div>
+  </section>
+
   <!-- ================= LIVE POLLS ================= -->
   <section id="polls" class="section" hidden>
     <div class="container narrow">
@@ -445,6 +464,17 @@
         <button class="btn btn-gold" id="songSend"><i class="fa-solid fa-music"></i> <span data-i18n="song_send">ابعت الطلب</span></button>
       </div>
       <ul class="song-list" id="songList"></ul>
+    </div>
+  </section>
+
+  <!-- ================= PLAYLIST ================= -->
+  <section id="playlist" class="section" hidden>
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="Our Songs">
+        <p class="kicker" data-i18n="pl_kicker">موسيقانا</p>
+        <h2 data-i18n="pl_title">قايمة أغانينا</h2>
+      </header>
+      <div class="playlist-frame reveal" id="playlistFrame"></div>
     </div>
   </section>
 
@@ -525,6 +555,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
-  <script type="module" src="site.js?v=11"></script>
+  <script type="module" src="site.js?v=12"></script>
 </body>
 </html>
