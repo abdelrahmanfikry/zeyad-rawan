@@ -1,4 +1,4 @@
-import { api, DEMO, OFFLINE, normName as nn } from './api.js?v=13';
+import { api, DEMO, OFFLINE, normName as nn } from './api.js?v=15';
 
 // ============================================================
 //  الترجمة (عربي / إنجليزي)
@@ -40,6 +40,16 @@ const T = {
     cap_kicker: 'رسالة للمستقبل', cap_title: 'كبسولة الزمن', cap_lead: 'اكتب رسالة متقفلة للعروسين — مش هيقروها غير يوم {d} 🤍', cap_ph: 'اكتب رسالة هيقروها العروسين بعد سنة…', cap_send: 'اقفل الكبسولة', cap_done: 'اتقفلت كبسولتك 🤍', cap_done_text: 'هتتفتح يوم {d}. شكرًا إنك جزء من حكايتهم.', cap_err: 'اكتب رسالتك الأول',
     tree_kicker: 'علّق قلبك', tree_title: 'شجرة الحب', tree_lead: 'كل ضيف بيعلّق قلب على شجرة العروسين — اختار لونك وسيب اسمك', tree_add: 'علّق قلبي', tree_count: '{n} قلب على الشجرة', tree_done: 'قلبك اتعلّق على الشجرة 💗',
     st_kicker: 'نوّر نجمتك', st_title: 'سما النجوم', st_add: 'نوّر نجمة', st_lead: '{n} نجمة منوّرة — كل نجمة بتكمّل رسمة العروسين في السما', st_lead0: 'كل ضيف بينوّر نجمة، والنجوم بترسم حروف العروسين في السما ✨', st_done: 'نجمتك نوّرت في السما ✨',
+    sea_kicker: 'ارمي زجاجتك', sea_title: 'بحر الأمنيات', sea_ph: 'اكتب أمنيتك للعروسين…', sea_add: 'ارمي الزجاجة', sea_lead: '{n} زجاجة بتعوم في البحر — دوس على أي زجاجة واقرا اللي جواها', sea_lead0: 'اكتب أمنية وارميها في البحر، والزجاجة هتفضل تعوم للعروسين 🌊', sea_done: 'زجاجتك نزلت البحر 🌊', err_text: 'اكتب أمنيتك الأول',
+    gd_kicker: 'ازرع وردتك', gd_title: 'حديقة الورد', gd_add: 'ازرع وردة', gd_lead: '{n} وردة طالعة في حديقة العروسين', gd_lead0: 'كل ضيف بيزرع وردة باسمه، والحديقة بتكبر معانا 🌹', gd_done: 'وردتك طلعت في الحديقة 🌹',
+    fp_kicker: 'سيب بصمتك', fp_title: 'جدار البصمات', fp_hold: 'اضغط مطوّل', fp_lead: '{n} بصمة بترسم قلب العروسين', fp_lead0: 'اكتب اسمك واضغط مطوّل على البصمة — بصمات الضيوف كلها بترسم قلب واحد 👆', fp_done: 'بصمتك اتطبعت في القلب 💗',
+    rc_kicker: 'الذكرى', rc_title: 'فيلم الليلة', rc_lead: 'فيلم قصير بيتعمل لوحده من صوركم وتهانيكم وقلوبكم ونجومكم', rc_story: 'حكاية ليلة', rc_stats: 'الليلة دي كانت فيها', rc_thanks: 'شكرًا لكل اللي كانوا جزء من فرحتنا', rc_u: { msgs: 'تهنئة', photos: 'صورة', hearts: 'قلب', stars: 'نجمة', leaves: 'قلب على الشجرة', roses: 'وردة', bottles: 'أمنية', prints: 'بصمة' },
+    bt_kicker: 'قلب واحد', bt_ok: 'نبضك وصل 💓', bt_title: 'نبض واحد', bt_avg: 'متوسط نبض الضيوف (نبضة/دقيقة)', bt_cam: 'قيس نبضي بالكاميرا', bt_tap: 'انقر مع نبضك', bt_lead: '{n} قلب بينبض مع العروسين — القلب ده بينبض بمتوسط نبضكم كلكم', bt_lead0: 'حط صباعك على كاميرا الموبايل الخلفية والفلاش، ونبضك هيدخل في قلب العروسين 💓',
+    bt_cover: 'غطّي الكاميرا والفلاش بصباعك كله…', bt_measuring: 'بقيس نبضك… فاضل {s} ثانية — متتحركش', bt_fail: 'مقدرتش أقيس كويس — جرّب تاني أو استخدم «انقر مع نبضك»', bt_nocam: 'الكاميرا مش متاحة — استخدم «انقر مع نبضك»', bt_taphint: 'انقر على الزرار مع كل نبضة ({n}/8)', bt_done: 'نبضك {b} دخل قلب العروسين 💓',
+    mn_kicker: 'ليلة البدر', mn_title: 'القمر بيكبر', mn_lead: 'القمر بيكمل كل يوم لحد ما يبقى بدر ليلة الحفل — فاضل {n} يوم 🌙', mn_full: 'الليلة بدر كامل 🌕 — زي فرحتنا', mn_after: 'بدرنا اكتمل 🌕 — شكرًا إنكم نوّرتوه',
+    pz_kicker: 'كمّل الصورة', pz_title: 'بازل العروسين', pz_add: 'حط قطعتك', pz_lead: '{n} من ٣٦ قطعة — كل ضيف بيحط قطعة لحد ما الصورة تكمل', pz_lead0: 'صورة العروسين متقطعة ٣٦ قطعة — كل ضيف بيحط قطعة 🧩', pz_full: 'الصورة كملت بيكم 🤍 — {n} ضيف حطوا قطعهم', pz_done: 'قطعتك اتحطت في الصورة 🧩',
+    bl_kicker: 'فرقع واقرا', bl_title: 'بالونات التهاني', bl_lead: 'كل تهنئة طايرة في بالونة — دوس على البالونة وفرقعها عشان تقرا اللي جواها 🎈', bl_lead0: 'لسه مفيش تهاني — اكتب أول تهنئة وهتطير في بالونة 🎈',
+    vc_from: 'رسالة بصوت العروسين', vc_hi: 'أهلًا يا {name} 🤍', vc_hi0: 'أهلًا بيك 🤍', pf_text: 'كل الموبايلات بتنبض مع العروسين دلوقتي',
     weather: 'الطقس المتوقع', hunt_kicker: 'تحدي الليلة', hunt_title: 'تحدي الصور 📸', hunt_lead: 'خلّص المهام دي وصوّرها — كل صورة بتروح لمعرض الحفل على طول', hunt_done: '{d} من {n} مهام', hunt_all: 'خلّصت التحدي كله 🏆', pl_kicker: 'موسيقانا', pl_title: 'قايمة أغانينا',
     poll_kicker: 'تصويت لايف', poll_title: 'رأيك يهمنا 😄', votes_n: '{n} صوت', song_kicker: 'للدي جي', song_title: 'اطلب أغنيتك', song_lead: 'عاوز تسمع أغنية معيّنة في الحفل؟ اكتبها وهتوصل للدي جي', song_ph: 'اسم الأغنية والمطرب…', song_send: 'ابعت الطلب', song_sent: 'طلبك وصل للدي جي 🎶', song_err: 'اكتب اسم الأغنية',
     scratch_hint: 'اخدش هنا ✨ واكتشف الموعد', hearts_sent: 'وصّلت حبك 💗',
@@ -82,6 +92,16 @@ const T = {
     cap_kicker: 'A letter to the future', cap_title: 'Time Capsule', cap_lead: "Write a sealed note — they'll only open it on {d} 🤍", cap_ph: "Write a note they'll read in a year…", cap_send: 'Seal the capsule', cap_done: 'Your capsule is sealed 🤍', cap_done_text: "It opens on {d}. Thank you for being part of their story.", cap_err: 'Write your note first',
     tree_kicker: 'Hang your heart', tree_title: 'The Love Tree', tree_lead: 'Every guest hangs a heart on the couple\'s tree — pick a colour and leave your name', tree_add: 'Hang my heart', tree_count: '{n} hearts on the tree', tree_done: 'Your heart is on the tree 💗',
     st_kicker: 'Light your star', st_title: 'Our Constellation', st_add: 'Light a star', st_lead: '{n} stars shining — each one completes the couple\'s initials in the sky', st_lead0: 'Every guest lights a star, and together they draw the couple\'s initials ✨', st_done: 'Your star is shining ✨',
+    sea_kicker: 'Toss your bottle', sea_title: 'Sea of Wishes', sea_ph: 'Write a wish for the couple…', sea_add: 'Toss the bottle', sea_lead: '{n} bottles afloat — tap any bottle to read its wish', sea_lead0: 'Write a wish and toss it into the sea 🌊', sea_done: 'Your bottle is afloat 🌊', err_text: 'Write your wish first',
+    gd_kicker: 'Plant your rose', gd_title: 'Rose Garden', gd_add: 'Plant a rose', gd_lead: '{n} roses blooming in the couple\'s garden', gd_lead0: 'Every guest plants a rose — watch the garden grow 🌹', gd_done: 'Your rose is blooming 🌹',
+    fp_kicker: 'Leave your print', fp_title: 'Fingerprint Wall', fp_hold: 'Press & hold', fp_lead: '{n} fingerprints drawing the couple\'s heart', fp_lead0: 'Type your name and press & hold — every print fills one heart 👆', fp_done: 'Your print is in the heart 💗',
+    rc_kicker: 'The memory', rc_title: 'The Night, a Film', rc_lead: 'A short film made automatically from your photos, wishes, hearts and stars', rc_story: 'A story of one night', rc_stats: 'Tonight we shared', rc_thanks: 'Thank you for being part of our joy', rc_u: { msgs: 'wishes', photos: 'photos', hearts: 'hearts', stars: 'stars', leaves: 'tree hearts', roses: 'roses', bottles: 'bottles', prints: 'prints' },
+    bt_kicker: 'One heart', bt_ok: 'Heartbeat received 💓', bt_title: 'One Heartbeat', bt_avg: 'guests\' average heartbeat (bpm)', bt_cam: 'Measure with camera', bt_tap: 'Tap with your pulse', bt_lead: '{n} hearts beating with the couple — this heart beats at your average', bt_lead0: 'Cover your back camera & flash with a finger and add your heartbeat 💓',
+    bt_cover: 'Cover the camera and flash completely…', bt_measuring: 'Measuring… {s}s left — stay still', bt_fail: 'Couldn\'t get a clean reading — try again or tap instead', bt_nocam: 'Camera unavailable — use “Tap with your pulse”', bt_taphint: 'Tap the button with every beat ({n}/8)', bt_done: 'Your {b} bpm joined the couple\'s heart 💓',
+    mn_kicker: 'Full moon night', mn_title: 'The Growing Moon', mn_lead: 'The moon grows every day until it\'s full on the big night — {n} days to go 🌙', mn_full: 'Tonight the moon is full 🌕', mn_after: 'Our moon is full 🌕 — thank you for lighting it',
+    pz_kicker: 'Complete the picture', pz_title: 'The Couple Puzzle', pz_add: 'Place my piece', pz_lead: '{n} of 36 pieces — every guest places one', pz_lead0: 'The couple\'s photo is cut into 36 pieces — place yours 🧩', pz_full: 'Completed by you 🤍 — {n} guests placed pieces', pz_done: 'Your piece is in place 🧩',
+    bl_kicker: 'Pop & read', bl_title: 'Wish Balloons', bl_lead: 'Every wish floats in a balloon — pop one to read it 🎈', bl_lead0: 'No wishes yet — write the first and watch it float 🎈',
+    vc_from: 'A voice note from the couple', vc_hi: 'Welcome, {name} 🤍', vc_hi0: 'Welcome 🤍', pf_text: 'Every phone is beating with the couple right now',
     weather: 'Forecast', hunt_kicker: "Tonight's challenge", hunt_title: 'Photo Hunt 📸', hunt_lead: 'Complete these shots — every photo goes straight to the gallery', hunt_done: '{d} of {n} done', hunt_all: 'Challenge complete 🏆', pl_kicker: 'Our music', pl_title: 'Our Playlist',
     poll_kicker: 'Live poll', poll_title: 'Cast Your Vote 😄', votes_n: '{n} votes', song_kicker: 'For the DJ', song_title: 'Request a Song', song_lead: 'Want to hear a song at the party? Send it to the DJ', song_ph: 'Song and artist…', song_send: 'Send request', song_sent: 'Sent to the DJ 🎶', song_err: 'Write the song name',
     scratch_hint: 'Scratch here ✨ to reveal the date', hearts_sent: 'Love sent 💗',
@@ -154,6 +174,7 @@ function updateHeroImages() {
   const src = mediaHero || couple[0]?.img || '';
   const img = $('#heroArchImg');
   if (src) img.src = src; else img.removeAttribute('src');
+  setTimeout(() => window.renderPuzzle?.());
   const bg = $('#heroBg');
   const useBg = mediaHero || (S.template === 'cinematic' && src);
   if (useBg) { bg.style.backgroundImage = `url("${useBg}")`; bg.classList.add('on'); } else { bg.style.backgroundImage = ''; bg.classList.remove('on'); }
@@ -179,10 +200,10 @@ function applyTheme() {
 // ---------------- ترتيب وإظهار الأقسام ----------------
 const NAV_FOR = { event: 'event', rsvp: 'rsvp', messages: 'messages', photos: 'photos' };
 // الأقسام الجديدة تتحط جنب الفوانيس لو الترتيب المحفوظ قديم
-const withNew = (o) => { const r = [...(o || [])]; let at = r.indexOf('sky'); for (const k of ['tree', 'stars']) if (!r.includes(k)) r.splice(at < 0 ? r.length : ++at, 0, k); else at = r.indexOf(k); return r; };
+const withNew = (o) => { const r = [...(o || [])]; let at = r.indexOf('sky'); for (const k of ['tree', 'stars', 'sea', 'garden', 'prints', 'beat', 'moon', 'puzzle', 'balloons']) if (!r.includes(k)) r.splice(at < 0 ? r.length : ++at, 0, k); else at = r.indexOf(k); if (r.length && !r.includes('recap')) { const f = r.indexOf('faq'); r.splice(f < 0 ? r.length : f, 0, 'recap'); } return r; };
 function applySections() {
   const footer = $('.footer');
-  let order = [...withNew(S.sectionOrder), 'story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'sky', 'tree', 'stars', 'messages', 'photos', 'frame', 'quiz', 'hunt', 'polls', 'songs', 'playlist', 'capsule', 'faq']
+  let order = [...withNew(S.sectionOrder), 'story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'sky', 'tree', 'stars', 'sea', 'garden', 'prints', 'beat', 'moon', 'puzzle', 'balloons', 'messages', 'photos', 'frame', 'quiz', 'hunt', 'polls', 'songs', 'playlist', 'capsule', 'recap', 'faq']
     .filter((v, i, a) => a.indexOf(v) === i);
   const hidden = new Set(S.sectionHidden || []);
   // وضع يوم الحفل: الصور والتهاني والترابيزة فوق، والحضور بيختفي
@@ -252,7 +273,8 @@ function render() {
   renderPolls();
   renderHunt();
   $('#fwBtn').hidden = S.fireworksOn === false;
-  renderStarsLead();
+  renderStarsLead(); renderPostLeads(); renderBeat(); renderPuzzle(); renderBalloons(); renderMoonLead();
+  $('#voiceBtn').hidden = !(voiceData && S.voiceOn !== false);
   renderPlaylist();
   loadWeather();
   $('#heartBtn').hidden = S.heartsOn === false;
@@ -768,7 +790,7 @@ function decideIntro() {
 {
   const open = () => {
     if (intro.classList.contains('open')) return;
-    toggleMusic(true);
+    if (voiceData && S.voiceOn !== false) playVoice(true); else toggleMusic(true);
     intro.classList.add('open'); sessionStorage.setItem('zr_opened', '1');
     setTimeout(() => { intro.classList.add('gone'); reveal(); }, 1700);
     setTimeout(() => intro.remove(), 2800);
@@ -1384,6 +1406,463 @@ $('#starAdd').addEventListener('click', async () => {
 });
 
 // ============================================================
+//  أدوات مشتركة للأقسام التفاعلية
+// ============================================================
+const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const nfmt = (n) => new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en').format(n);
+let bottles = [], roses = [], fprints = [];
+const fresh = new Map(); // id -> وقت الظهور (لأنيميشن العنصر الجديد)
+function renderPostLeads() {
+  $('#seaLead').textContent = bottles.length ? t('sea_lead', { n: nfmt(bottles.length) }) : t('sea_lead0');
+  $('#gardenLead').textContent = roses.length ? t('gd_lead', { n: nfmt(roses.length) }) : t('gd_lead0');
+  $('#printsLead').textContent = fprints.length ? t('fp_lead', { n: nfmt(fprints.length) }) : t('fp_lead0');
+}
+function setupCanvas(cv) {
+  const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w * dpr; cv.height = h * dpr; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { c, w, h };
+}
+function animLoop(cv, draw) {
+  let vis = false, ctx = null;
+  const size = () => { if (cv.clientWidth) ctx = setupCanvas(cv); };
+  onScreen(cv, (v) => { vis = v; if (v && !ctx) size(); });
+  addEventListener('resize', () => { if (ctx) size(); });
+  const f = (tm) => { requestAnimationFrame(f); if (vis && ctx) draw(ctx, tm); };
+  requestAnimationFrame(f);
+}
+async function postNew(kind, data, listRef, btn, doneKey) {
+  btn && (btn.disabled = true);
+  try {
+    const before = new Set(listRef().map((x) => x.id));
+    await api.addPost(kind, data);
+    localStorage.setItem('zr_name', data.name);
+    setTimeout(() => listRef().forEach((x) => { if (!before.has(x.id)) fresh.set(x.id, performance.now()); }), 60);
+    toast(t(doneKey)); celebrate(false);
+  } catch (err) { console.error(err); toast(errMsg(err), true); }
+  btn && (btn.disabled = false);
+}
+function showTip(tip, x, y, text) {
+  tip.textContent = text; tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.hidden = false;
+  clearTimeout(tip._t); tip._t = setTimeout(() => (tip.hidden = true), 2500);
+}
+function colorPicker(box, colors, onPick) {
+  box.innerHTML = colors.map((c, i) => `<button type="button" style="background:${c}" data-c="${c}" class="${i ? '' : 'on'}" aria-label="${c}"></button>`).join('');
+  box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; onPick(b.dataset.c); $$('button', box).forEach((x) => x.classList.toggle('on', x === b)); });
+}
+['#seaName', '#roseName', '#printName'].forEach((id) => { $(id).value = localStorage.getItem('zr_name') || GUEST || ''; });
+
+// ============================================================
+//  بحر الأمنيات — زجاجات بتعوم على الموج
+// ============================================================
+const seaCv = $('#seaCanvas');
+const wave = (x, tm, k) => Math.sin(x / 90 + tm / 900 + k) * 7 + Math.sin(x / 37 + tm / 600 + k * 2) * 3;
+function drawBottle(c, x, y, ang, s, glow) {
+  c.save(); c.translate(x, y); c.rotate(ang); c.scale(s, s);
+  if (glow) { c.shadowColor = 'rgba(255,230,160,.9)'; c.shadowBlur = 18; }
+  c.fillStyle = 'rgba(120,175,160,.75)'; c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(-16, -7); c.lineTo(8, -7); c.quadraticCurveTo(13, -7, 15, -3); c.lineTo(22, -3); c.lineTo(22, 3); c.lineTo(15, 3); c.quadraticCurveTo(13, 7, 8, 7); c.lineTo(-16, 7); c.quadraticCurveTo(-20, 0, -16, -7); c.fill(); c.stroke();
+  c.shadowBlur = 0; c.fillStyle = '#a0784a'; c.fillRect(22, -3.5, 5, 7);
+  c.fillStyle = '#f3e3c0'; c.fillRect(-12, -3.5, 18, 7); c.strokeStyle = 'rgba(160,120,70,.6)'; c.beginPath(); c.moveTo(-10, 0); c.lineTo(4, 0); c.stroke();
+  c.restore();
+}
+animLoop(seaCv, ({ c, w, h }, tm) => {
+  c.clearRect(0, 0, w, h);
+  const layers = [[0.30, '#a9cbd9', 0.9], [0.52, '#8fbccd', 1.0], [0.74, '#6fa6bc', 1.15]];
+  const R = rng(3);
+  bottles._pos = [];
+  layers.forEach(([yy, col, sc], li) => {
+    const base = h * yy;
+    c.fillStyle = col; c.beginPath(); c.moveTo(0, h);
+    for (let x = 0; x <= w; x += 8) c.lineTo(x, base + wave(x, tm, li));
+    c.lineTo(w, h); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1.5; c.beginPath();
+    for (let x = 0; x <= w; x += 8) c[x ? 'lineTo' : 'moveTo'](x, base + wave(x, tm, li) + 1); c.stroke();
+    bottles.forEach((b, i) => {
+      if (i % 3 !== (2 - li)) return;
+      let x = ((R.call ? 0 : 0) + ((i * 137.5) % 100) / 100) * (w - 60) + 30;
+      x = (x + tm * 0.006 * (li + 1)) % (w + 60) - 30;
+      const born = fresh.get(b.id); let y = base + wave(x, tm, li) - 4, s = sc;
+      if (born) { const k = Math.min(1, (tm - born) / 1400); y = y - Math.sin(k * Math.PI) * h * 0.4; if (k >= 1) fresh.delete(b.id); }
+      drawBottle(c, x, y, Math.sin(tm / 700 + i) * 0.25, s, !!born);
+      bottles._pos.push([b, x, y]);
+    });
+  });
+  if (!bottles.length) { c.globalAlpha = 0.4 + 0.2 * Math.sin(tm / 600); drawBottle(c, w / 2, h * 0.52 + wave(w / 2, tm, 1) - 4, Math.sin(tm / 700) * 0.25, 1.1); c.globalAlpha = 1; }
+});
+seaCv.addEventListener('click', (e) => {
+  const r = seaCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const hit = (bottles._pos || []).slice().reverse().find(([, bx, by]) => Math.abs(bx - x) < 30 && Math.abs(by - y) < 18);
+  if (!hit) return;
+  $('#bnText').textContent = hit[0].text; $('#bnName').textContent = '— ' + hit[0].name; $('#bottleNote').hidden = false;
+});
+$('#bottleNote .bn-x').addEventListener('click', () => ($('#bottleNote').hidden = true));
+$('#seaAdd').addEventListener('click', () => {
+  const name = $('#seaName').value.trim(), text = $('#seaText').value.trim();
+  if (!name) { $('#seaName').focus(); return toast(t('err_name'), true); }
+  if (!text) { $('#seaText').focus(); return toast(t('err_text'), true); }
+  postNew('bottles', { name, text }, () => bottles, $('#seaAdd'), 'sea_done').then(() => ($('#seaText').value = ''));
+});
+
+// ============================================================
+//  حديقة الورد — كل ضيف بيزرع وردة
+// ============================================================
+const ROSE_COLORS = ['#d6334f', '#f08aa5', '#fff1e6', '#f2b84b', '#b05cc0', '#ff7a59'];
+let roseColor = ROSE_COLORS[0];
+colorPicker($('#roseColors'), ROSE_COLORS, (c) => (roseColor = c));
+const gardenCv = $('#gardenCanvas');
+function drawRose(c, x, y, r, col, tm, i) {
+  c.save(); c.translate(x, y); c.rotate(Math.sin(tm / 1500 + i) * 0.08);
+  for (let k = 0; k < 3; k++) { const a = k * 2.1 + i; c.fillStyle = col; c.globalAlpha = 0.55 + k * 0.15;
+    c.beginPath(); c.ellipse(Math.cos(a) * r * 0.35, Math.sin(a) * r * 0.25, r * (1 - k * 0.22), r * (0.8 - k * 0.15), a, 0, Math.PI * 2); c.fill(); }
+  c.globalAlpha = 1; c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 1;
+  c.beginPath(); for (let a = 0; a < 9; a += 0.3) { const rr = r * 0.5 * (1 - a / 10); c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr * 0.8); } c.stroke();
+  c.restore();
+}
+animLoop(gardenCv, ({ c, w, h }, tm) => {
+  c.clearRect(0, 0, w, h);
+  const ground = h - 18;
+  c.fillStyle = '#9cb27a'; c.beginPath(); c.ellipse(w / 2, ground + 18, w * 0.55, 30, 0, Math.PI, 0); c.fill();
+  const n = roses.length, R = rng(11);
+  roses._pos = [];
+  const order = roses.map((ro, i) => { const row = i % 3; return { ro, i, row, x: 20 + R() * (w - 40), hgt: (0.35 + R() * 0.35) * (h - 40) * (1 - row * 0.18) }; }).sort((a, b) => b.row - a.row);
+  for (const o of order) {
+    const born = fresh.get(o.ro.id); let g = 1;
+    if (born) { g = Math.min(1, (tm - born) / 1800); if (g >= 1) fresh.delete(o.ro.id); }
+    const sway = Math.sin(tm / 1300 + o.i) * 4, top = ground - o.hgt * g, sx = o.x + sway * g;
+    c.strokeStyle = '#4f7a3a'; c.lineWidth = 2.2 - o.row * 0.4;
+    c.beginPath(); c.moveTo(o.x, ground); c.quadraticCurveTo(o.x + sway, (ground + top) / 2, sx, top); c.stroke();
+    c.fillStyle = '#5f8c45'; c.beginPath(); c.ellipse(o.x + sway * 0.5 + 7, ground - o.hgt * g * 0.45, 8, 3.5, -0.5, 0, 6.3); c.fill();
+    const r = (n > 120 ? 7 : n > 50 ? 9 : 12) * (1 - o.row * 0.15) * (g < 0.6 ? 0 : (g - 0.6) / 0.4);
+    if (r > 0) drawRose(c, sx, top, r, o.ro.color || ROSE_COLORS[0], tm, o.i);
+    roses._pos.push([o.ro, sx, top, r]);
+  }
+  if (!n) for (let i = 0; i < 9; i++) { const x = w * (0.1 + i * 0.1); c.strokeStyle = 'rgba(79,122,58,.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, ground); c.lineTo(x + Math.sin(tm / 900 + i) * 3, ground - 14 - (i % 3) * 5); c.stroke(); }
+});
+gardenCv.addEventListener('click', (e) => {
+  const r = gardenCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const hit = (roses._pos || []).slice().reverse().find(([, rx, ry, rr]) => Math.hypot(rx - x, ry - y) < rr + 10);
+  if (hit) showTip($('#gardenTip'), hit[1], hit[2], '🌹 ' + hit[0].name); else $('#gardenTip').hidden = true;
+});
+$('#roseAdd').addEventListener('click', () => {
+  const name = $('#roseName').value.trim();
+  if (!name) { $('#roseName').focus(); return toast(t('err_name'), true); }
+  postNew('roses', { name, color: roseColor }, () => roses, $('#roseAdd'), 'gd_done');
+});
+
+// ============================================================
+//  جدار البصمات — البصمات بترسم قلب
+// ============================================================
+const PRINT_COLORS = ['#d6334f', '#c9a86a', '#7c5cbf', '#2f8f9d', '#e8793a', '#3b3b3b'];
+let printColor = PRINT_COLORS[0], heartPts = [], hpW = 0;
+colorPicker($('#printColors'), PRINT_COLORS, (c) => (printColor = c));
+const printsCv = $('#printsCanvas');
+function heartTargets(w, h) {
+  const pts = [], cx = w / 2, cy = h * 0.46, sc = Math.min(w, h) / 36, step = 1.25;
+  for (let yy = -16; yy <= 14; yy += step) for (let xx = -18; xx <= 18; xx += step) {
+    const X = xx / 13, Y = -yy / 13; if ((X * X + Y * Y - 1) ** 3 - X * X * Y ** 3 <= 0) pts.push([cx + xx * sc, cy + yy * sc]);
+  }
+  const key = (p) => Math.round(p[0]) + ',' + Math.round(p[1]); const has = new Set(pts.map(key)), d = step * sc;
+  const edge = (p) => [[d, 0], [-d, 0], [0, d], [0, -d]].filter(([dx, dy]) => !has.has(Math.round(p[0] + dx) + ',' + Math.round(p[1] + dy))).length;
+  const R = rng(21); return pts.map((p) => [(edge(p) ? 0 : 1000) - Math.hypot(p[0] - cx, p[1] - cy) + R() * 30, p]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+}
+function drawPrint(c, x, y, s, col, rot, a) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.strokeStyle = col; c.globalAlpha = a; c.lineWidth = Math.max(0.8, s * 0.09); c.lineCap = 'round';
+  for (let k = 1; k <= 5; k++) { const rx = s * 0.18 * k, ry = s * 0.24 * k; const g = (k * 1.3) % 6.28; c.beginPath(); c.ellipse(0, 0, rx, ry, 0, g, g + 5.2); c.stroke(); }
+  c.restore(); c.globalAlpha = 1;
+}
+animLoop(printsCv, ({ c, w, h }, tm) => {
+  if (hpW !== w) { heartPts = heartTargets(w, h); hpW = w; }
+  c.clearRect(0, 0, w, h);
+  c.fillStyle = 'rgba(201,168,106,.18)';
+  heartPts.forEach(([x, y], i) => { if (i >= fprints.length) { c.beginPath(); c.arc(x, y, 1.6, 0, 6.3); c.fill(); } });
+  const s = Math.min(w, h) / 36 * 1.25 * 1.1; fprints._pos = [];
+  fprints.forEach((p, i) => {
+    const [x, y] = heartPts[i % heartPts.length] || [w / 2, h / 2];
+    const born = fresh.get(p.id); let k = 1;
+    if (born) { k = Math.min(1, (tm - born) / 900); if (k >= 1) fresh.delete(p.id); }
+    drawPrint(c, x, y, s * (born ? 2.5 - 1.5 * k : 1), p.color || PRINT_COLORS[0], (i * 2.4) % 6.28, born ? k : 0.85);
+    fprints._pos.push([p, x, y]);
+  });
+});
+printsCv.addEventListener('click', (e) => {
+  const r = printsCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const hit = (fprints._pos || []).slice().reverse().find(([, px, py]) => Math.hypot(px - x, py - y) < 10);
+  if (hit) showTip($('#printsTip'), hit[1], hit[2], hit[0].name); else $('#printsTip').hidden = true;
+});
+(() => {
+  const pad = $('#printPad'); let t0 = 0, raf = 0;
+  const stop = () => { cancelAnimationFrame(raf); pad.style.setProperty('--p', '0%'); t0 = 0; };
+  const step = () => {
+    const k = Math.min(1, (performance.now() - t0) / 900); pad.style.setProperty('--p', k * 100 + '%');
+    if (k < 1) { raf = requestAnimationFrame(step); return; }
+    stop(); navigator.vibrate?.(60);
+    postNew('prints', { name: $('#printName').value.trim(), color: printColor }, () => fprints, null, 'fp_done');
+  };
+  pad.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (!$('#printName').value.trim()) { $('#printName').focus(); return toast(t('err_name'), true); }
+    t0 = performance.now(); raf = requestAnimationFrame(step);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => pad.addEventListener(ev, stop));
+  pad.addEventListener('contextmenu', (e) => e.preventDefault());
+})();
+
+// ============================================================
+//  فيلم الليلة — عرض تلقائي من مشاركات الضيوف
+// ============================================================
+let rfTimer = 0;
+function buildFilm() {
+  const ar = lang === 'ar', U = T[lang].rc_u || T.ar.rc_u;
+  const names = ar ? `${S.groomAr} & ${S.brideAr}` : `${S.groomEn} & ${S.brideEn}`;
+  const date = eventTime(S.eventDate) ? new Intl.DateTimeFormat(ar ? 'ar-EG' : 'en', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', year: 'numeric' }).format(eventTime(S.eventDate)) : '';
+  const slides = [`<div class="cap"><small>${esc(t('rc_story'))}</small><h1>${esc(names)}</h1><h2>${esc(date)}</h2></div>`];
+  const stats = [['msgs', messages.length], ['photos', photos.length], ['hearts', heartTotal || 0], ['stars', gstars.length], ['leaves', leaves.length], ['roses', roses.length], ['bottles', bottles.length], ['prints', fprints.length]].filter(([, n]) => n > 0);
+  if (stats.length) slides.push(`<div class="cap"><h2>${esc(t('rc_stats'))}</h2>${stats.slice(0, 4).map(([k, n]) => `<div style="margin:10px 0"><span class="rf-num" style="font-size:clamp(2.6rem,8vw,5rem)">${nfmt(n)}</span> <b>${esc(U[k])}</b></div>`).join('')}</div>`);
+  const words = [...messages.filter((m) => m.type === 'text' && m.text).map((m) => [m.text, m.name]), ...bottles.map((b) => [b.text, b.name])].slice(0, 10);
+  const pics = photos.slice(0, 14);
+  const n = Math.max(words.length, pics.length);
+  for (let i = 0; i < n; i++) {
+    if (pics[i]) slides.push(`<img class="bg" src="${pics[i].thumb}" alt=""><div class="cap" style="align-self:end">${pics[i].name ? `<small>📸 ${esc(pics[i].name)}</small>` : ''}</div>`);
+    if (words[i]) slides.push(`<div class="cap"><p>“${esc(words[i][0].slice(0, 220))}”</p><small>— ${esc(words[i][1])}</small></div>`);
+  }
+  slides.push(`<div class="cap"><p>${esc(t('rc_thanks'))}</p><h1>${esc(names)}</h1><small>♥</small></div>`);
+  return slides;
+}
+function playFilm() {
+  const slides = buildFilm(); const stage = $('#rfStage'); let i = 0;
+  $('#recapFilm').hidden = false; document.documentElement.style.overflow = 'hidden';
+  const show = () => {
+    stage.querySelectorAll('.rf-slide').forEach((x) => { x.classList.add('out'); setTimeout(() => x.remove(), 900); });
+    if (i >= slides.length) { fireworks(4000); rfTimer = setTimeout(closeFilm, 4200); return; }
+    const d = document.createElement('div'); d.className = 'rf-slide'; d.innerHTML = slides[i]; stage.append(d);
+    $('#rfProg').style.width = ((i + 1) / slides.length) * 100 + '%';
+    i++; rfTimer = setTimeout(show, i === 1 ? 4500 : 4000);
+  };
+  show();
+}
+function closeFilm() { clearTimeout(rfTimer); $('#recapFilm').hidden = true; $('#rfStage').innerHTML = ''; document.documentElement.style.overflow = ''; }
+$('#recapPlay').addEventListener('click', playFilm);
+$('#rfClose').addEventListener('click', closeFilm);
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#recapFilm').hidden) closeFilm(); });
+
+// ============================================================
+//  نبض واحد — قياس النبض بالكاميرا (PPG) أو بالنقر
+// ============================================================
+let beats = [];
+$('#beatName').value = localStorage.getItem('zr_name') || GUEST || '';
+const avgBpm = () => beats.length ? Math.round(beats.reduce((a, b) => a + (b.bpm || 75), 0) / beats.length) : 72;
+function renderBeat() {
+  const a = avgBpm();
+  $('#beatHeart').style.setProperty('--beat', (60 / a).toFixed(3) + 's');
+  $('#beatAvg').textContent = beats.length ? nfmt(a) : '—';
+  $('#beatLead').textContent = beats.length ? t('bt_lead', { n: nfmt(beats.length) }) : t('bt_lead0');
+}
+const beatCv = $('#beatWave'); let liveSig = null;
+animLoop(beatCv, ({ c, w, h }, tm) => {
+  c.clearRect(0, 0, w, h); c.strokeStyle = '#d6334f'; c.lineWidth = 2; c.beginPath();
+  if (liveSig && liveSig.length > 2) {
+    const arr = liveSig.slice(-120), mn = Math.min(...arr), mx = Math.max(...arr) || 1;
+    arr.forEach((v, i) => c[i ? 'lineTo' : 'moveTo']((i / 119) * w, h - 8 - ((v - mn) / (mx - mn || 1)) * (h - 16)));
+  } else {
+    const per = (60 / avgBpm()) * 1000, off = tm % per;
+    for (let x = 0; x <= w; x += 2) {
+      const ph = ((x / w) * 2.5 * per + tm) % per / per; let y = h / 2;
+      if (ph > 0.1 && ph < 0.13) y -= 6; else if (ph > 0.16 && ph < 0.19) y += 8; else if (ph > 0.19 && ph < 0.23) y -= h * 0.42; else if (ph > 0.23 && ph < 0.26) y += 10; else if (ph > 0.4 && ph < 0.5) y -= 6 * Math.sin((ph - 0.4) * 31);
+      c[x ? 'lineTo' : 'moveTo'](x, y);
+    }
+  }
+  c.stroke();
+});
+function beatName() { const n = $('#beatName').value.trim(); if (!n) { $('#beatName').focus(); toast(t('err_name'), true); } return n; }
+async function saveBeat(name, bpm) {
+  bpm = Math.max(40, Math.min(200, Math.round(bpm)));
+  await postNew('beats', { name, bpm }, () => beats, null, 'bt_ok');
+  $('#beatStatus').textContent = t('bt_done', { b: nfmt(bpm) });
+  const hh = $('#beatHeart'); hh.style.transition = 'filter .3s'; hh.style.filter = 'brightness(1.4)'; setTimeout(() => (hh.style.filter = ''), 600);
+}
+$('#beatCam').addEventListener('click', async () => {
+  const name = beatName(); if (!name) return;
+  const st = $('#beatStatus'), v = $('#beatVideo');
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: 160, height: 120 } }); }
+  catch { st.textContent = t('bt_nocam'); return; }
+  const track = stream.getVideoTracks()[0];
+  try { await track.applyConstraints({ advanced: [{ torch: true }] }); } catch {}
+  v.srcObject = stream; await v.play().catch(() => {});
+  const cv = document.createElement('canvas'); cv.width = 40; cv.height = 30; const c = cv.getContext('2d', { willReadFrequently: true });
+  const samples = []; let start = 0; const DUR = 15000; liveSig = [];
+  const end = (bpm) => { stream.getTracks().forEach((x) => x.stop()); v.srcObject = null; liveSig = null; if (bpm) saveBeat(name, bpm); };
+  const loop = () => {
+    c.drawImage(v, 0, 0, 40, 30); const d = c.getImageData(0, 0, 40, 30).data; let r = 0, g = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; }
+    r /= 1200; g /= 1200;
+    const covered = r > 60 && r > g * 1.6;
+    const now = performance.now();
+    if (!covered) { start = 0; samples.length = 0; st.textContent = t('bt_cover'); }
+    else {
+      if (!start) start = now;
+      samples.push([now, r]); liveSig.push(r);
+      st.textContent = t('bt_measuring', { s: nfmt(Math.ceil((DUR - (now - start)) / 1000)) });
+      if (now - start >= DUR) {
+        // تنعيم + إزالة الاتجاه ثم عدّ القمم
+        const vals = samples.map((x) => x[1]), sm = vals.map((_, i) => { const a = vals.slice(Math.max(0, i - 2), i + 3); return a.reduce((p, q) => p + q, 0) / a.length; });
+        const base = sm.map((_, i) => { const a = sm.slice(Math.max(0, i - 15), i + 16); return a.reduce((p, q) => p + q, 0) / a.length; });
+        const x = sm.map((vv, i) => vv - base[i]); const peaks = [];
+        for (let i = 1; i < x.length - 1; i++) if (x[i] > 0 && x[i] > x[i - 1] && x[i] >= x[i + 1] && (!peaks.length || samples[i][0] - samples[peaks[peaks.length - 1]][0] > 330)) peaks.push(i);
+        const iv = peaks.slice(1).map((pk, k) => samples[pk][0] - samples[peaks[k]][0]).sort((a, b) => a - b);
+        const med = iv[Math.floor(iv.length / 2)];
+        const bpm = med ? 60000 / med : 0;
+        if (iv.length >= 6 && bpm >= 45 && bpm <= 180) end(bpm); else { st.textContent = t('bt_fail'); end(0); }
+        return;
+      }
+    }
+    if (now - (samples[0]?.[0] || now) < 40000) requestAnimationFrame(loop); else end(0);
+  };
+  requestAnimationFrame(loop);
+});
+(() => {
+  let taps = [];
+  $('#beatTap').addEventListener('pointerdown', () => {
+    if (!taps.length && !beatName()) return;
+    const b = $('#beatTap'); b.classList.add('tapping'); setTimeout(() => b.classList.remove('tapping'), 120); navigator.vibrate?.(20);
+    const now = performance.now(); if (taps.length && now - taps[taps.length - 1] > 2500) taps = [];
+    taps.push(now); $('#beatStatus').textContent = t('bt_taphint', { n: nfmt(taps.length) });
+    if (taps.length >= 8) {
+      const iv = taps.slice(1).map((x, i) => x - taps[i]).sort((a, b) => a - b); taps = [];
+      saveBeat($('#beatName').value.trim(), 60000 / iv[Math.floor(iv.length / 2)]);
+    }
+  });
+})();
+
+// ============================================================
+//  القمر بيكبر — بيكمل لحد ما يبقى بدر ليلة الحفل
+// ============================================================
+function moonPhase() {
+  const ev = eventTime(S.eventDate); if (!ev) return { p: 0.6, days: 0 };
+  const days = (ev - Date.now()) / 864e5;
+  if (days <= 0.5) return { p: 1, days: 0, after: days < -1 };
+  return { p: Math.max(0.06, Math.min(0.97, 1 - days / 29.5)), days: Math.ceil(days) };
+}
+function renderMoonLead() {
+  const m = moonPhase();
+  $('#moonLead').textContent = m.p >= 1 ? t(m.after ? 'mn_after' : 'mn_full') : t('mn_lead', { n: nfmt(m.days) });
+}
+const moonCv = $('#moonCanvas'); let moonStars = null;
+animLoop(moonCv, ({ c, w, h }, tm) => {
+  if (!moonStars || moonStars.w !== w) { const R = rng(77); moonStars = { w, s: Array.from({ length: Math.round(w * h / 3000) }, () => [R() * w, R() * h, R() * 1.2 + 0.2, R() * 6.3]) }; }
+  c.clearRect(0, 0, w, h);
+  for (const [x, y, r, p] of moonStars.s) { c.globalAlpha = 0.3 + 0.35 * Math.sin(tm / 1200 + p); c.fillStyle = '#fff'; c.fillRect(x, y, r, r); }
+  c.globalAlpha = 1;
+  const sp = $('.moon-space').getBoundingClientRect(), top = sp.top - moonCv.getBoundingClientRect().top;
+  const cx = w / 2, cy = top + sp.height / 2, R = Math.min(sp.height * 0.4, w * 0.3), { p } = moonPhase();
+  const glow = c.createRadialGradient(cx, cy, R * 0.8, cx, cy, R * 2.4); glow.addColorStop(0, `rgba(255,240,200,${0.18 + p * 0.25})`); glow.addColorStop(1, 'rgba(255,240,200,0)');
+  c.fillStyle = glow; c.beginPath(); c.arc(cx, cy, R * 2.4, 0, 6.3); c.fill();
+  c.save(); c.beginPath(); c.arc(cx, cy, R, 0, 6.3); c.clip();
+  c.fillStyle = '#1d2140'; c.fillRect(cx - R, cy - R, R * 2, R * 2);
+  const lit = c.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R); lit.addColorStop(0, '#fffaf0'); lit.addColorStop(1, '#e8d9a8');
+  c.fillStyle = lit; c.beginPath(); c.arc(cx, cy, R, -Math.PI / 2, Math.PI / 2); c.fill();
+  const rx = R * Math.abs(Math.cos(p * Math.PI));
+  c.fillStyle = p < 0.5 ? '#1d2140' : lit; c.beginPath(); c.ellipse(cx, cy, rx + 0.5, R + 1, 0, 0, 6.3); c.fill();
+  c.globalAlpha = 0.08; c.fillStyle = '#7a6a40';
+  [[-0.3, -0.2, 0.18], [0.25, 0.1, 0.12], [-0.05, 0.35, 0.1], [0.35, -0.35, 0.08]].forEach(([dx, dy, r]) => { c.beginPath(); c.arc(cx + dx * R, cy + dy * R, r * R, 0, 6.3); c.fill(); });
+  c.restore(); c.globalAlpha = 1;
+  if (p >= 1) { c.font = `${R * 0.22}px ${getComputedStyle(document.body).getPropertyValue('--f-script') || 'serif'}`; c.textAlign = 'center'; c.fillStyle = 'rgba(90,70,30,.55)'; c.fillText(`${(S.groomEn || 'Z')[0]} ♥ ${(S.brideEn || 'R')[0]}`, cx, cy + R * 0.08); }
+});
+
+// ============================================================
+//  بازل العروسين — ٣٦ قطعة، قطعة لكل ضيف
+// ============================================================
+let pieces = [], puzzleDone = false;
+$('#pieceName').value = localStorage.getItem('zr_name') || GUEST || '';
+const PZ_ORDER = (() => { const R = rng(36); return Array.from({ length: 36 }, (_, i) => [R(), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); })();
+function renderPuzzle() {
+  const board = $('#puzzleBoard'); if (!board) return;
+  const src = $('#heroArchImg')?.getAttribute('src') || '';
+  const owner = {}; pieces.slice(0, 36).forEach((pc, i) => (owner[PZ_ORDER[i]] = pc));
+  if (board.children.length !== 36) board.innerHTML = Array.from({ length: 36 }, () => '<div class="pc"><span></span></div>').join('');
+  [...board.children].forEach((el, i) => {
+    const pc = owner[i];
+    if (pc) {
+      if (!el.classList.contains('on')) { el.classList.add('on'); if (fresh.has(pc.id)) { el.classList.add('fresh'); setTimeout(() => el.classList.remove('fresh'), 2500); } }
+      el.style.backgroundImage = src ? `url("${src}")` : 'linear-gradient(135deg,#e8d9a8,#c9a86a)';
+      el.style.backgroundPosition = `${(i % 6) * 20}% ${Math.floor(i / 6) * 20}%`;
+      el.firstChild.textContent = pc.name;
+    } else { el.classList.remove('on'); el.style.backgroundImage = ''; el.firstChild.textContent = ''; }
+  });
+  const n = pieces.length, done = n >= 36;
+  board.classList.toggle('done', done);
+  if (done && !puzzleDone && performance.now() > 4000) celebrate();
+  puzzleDone = done;
+  $('#puzzleLead').textContent = done ? t('pz_full', { n: nfmt(n) }) : n ? t('pz_lead', { n: nfmt(n) }) : t('pz_lead0');
+}
+window.renderPuzzle = renderPuzzle;
+$('#pieceAdd').addEventListener('click', () => {
+  const name = $('#pieceName').value.trim();
+  if (!name) { $('#pieceName').focus(); return toast(t('err_name'), true); }
+  postNew('pieces', { name, color: '#c9a86a' }, () => pieces, $('#pieceAdd'), 'pz_done');
+});
+
+// ============================================================
+//  بالونات التهاني — فرقع البالونة واقرا التهنئة
+// ============================================================
+const BL_COLORS = ['#e8566e', '#f2a541', '#6cb4e4', '#b07cd8', '#5fc49b', '#f08aa5', '#c9a86a'];
+let balloonKey = '';
+function renderBalloons() {
+  const sky = $('#balloonSky'); if (!sky) return;
+  const list = messages.filter((m) => m.type === 'text' && m.text).slice(0, 18);
+  $('#balloonLead').textContent = list.length ? t('bl_lead') : t('bl_lead0');
+  const key = list.map((m) => m.id).join(',') + lang;
+  if (key === balloonKey) return; balloonKey = key;
+  sky.style.setProperty('--h', sky.clientHeight + 'px');
+  const R = rng(9); const items = list.length ? list : Array.from({ length: 6 }, () => null);
+  sky.innerHTML = items.map((m, i) => {
+    const dur = 14 + R() * 10;
+    return `<button class="balloon" data-i="${i}" style="left:${4 + R() * 86}%;--c:${BL_COLORS[i % BL_COLORS.length]};--dur:${dur}s;--del:${-R() * dur}s"><i class="b">${m ? `<small>${esc(m.name)}</small>` : ''}</i><i class="s"></i></button>`;
+  }).join('');
+  sky._list = list;
+}
+$('#balloonSky').addEventListener('click', (e) => {
+  const b = e.target.closest('.balloon'); if (!b) return;
+  const m = $('#balloonSky')._list?.[+b.dataset.i];
+  b.classList.add('pop'); navigator.vibrate?.(30);
+  setTimeout(() => b.classList.remove('pop'), 1200);
+  if (!m) { location.hash = '#messages'; return; }
+  $('#blText').textContent = m.text; $('#blName').textContent = '— ' + m.name; $('#balloonNote').hidden = false;
+});
+$('#balloonNote .bn-x').addEventListener('click', () => ($('#balloonNote').hidden = true));
+addEventListener('resize', () => { $('#balloonSky').style.setProperty('--h', $('#balloonSky').clientHeight + 'px'); });
+
+// ============================================================
+//  رسالة بصوت العروسين + الهزة الجماعية
+// ============================================================
+let voiceData = '', voiceAudio = null;
+function playVoice(thenMusic) {
+  if (!voiceData) return;
+  const m = $('#music'); const wasPlaying = m && !m.paused; m?.pause();
+  voiceAudio?.pause(); voiceAudio = new Audio(voiceData);
+  $('#vcHello').textContent = GUEST ? t('vc_hi', { name: GUEST }) : t('vc_hi0');
+  $('#voiceCard').hidden = false;
+  const done = () => { $('#voiceCard').hidden = true; if (thenMusic || wasPlaying) toggleMusic(true); };
+  voiceAudio.onended = done;
+  voiceAudio.play().catch(() => { $('#voiceCard').hidden = true; if (thenMusic) toggleMusic(true); });
+}
+$('#voiceBtn').addEventListener('click', () => playVoice(false));
+$('#vcClose').addEventListener('click', () => { voiceAudio?.pause(); $('#voiceCard').hidden = true; });
+let pulseSeen = +localStorage.getItem('zr_pulse') || 0;
+function onPulse(at) {
+  if (!at || at <= pulseSeen || S.pulseOn === false) return;
+  pulseSeen = at; localStorage.setItem('zr_pulse', at);
+  if (Date.now() - at > 90000) return; // نبضة قديمة
+  $('#pfNames').textContent = lang === 'ar' ? `${S.groomAr} ♥ ${S.brideAr}` : `${S.groomEn} ♥ ${S.brideEn}`;
+  $('#pfText').textContent = t('pf_text');
+  const f = $('#pulseFlash'); f.hidden = false;
+  navigator.vibrate?.([200, 120, 200, 600, 200, 120, 200, 600, 200, 120, 200]);
+  fireworks(5000);
+  setTimeout(() => (f.hidden = true), 4200);
+}
+$('#pulseFlash').addEventListener('click', () => ($('#pulseFlash').hidden = true));
+
+// ============================================================
 //  ألعاب نارية
 // ============================================================
 const fwc = $('#fireworks'), fx = fwc.getContext('2d');
@@ -1585,9 +2064,16 @@ api.watchHearts(onHearts);
 api.watchVotes((l) => { votes = l; renderPolls(); });
 api.watchLeaves((l) => { leaves = l; treeDirty = true; renderTreeCount(); });
 api.watchStars((l) => { gstars = l; layoutStars(); renderStarsLead(); });
+api.watchPosts('bottles', (l) => { bottles = l; renderPostLeads(); });
+api.watchPosts('roses', (l) => { roses = l; renderPostLeads(); });
+api.watchPosts('prints', (l) => { fprints = l; renderPostLeads(); });
+api.watchPosts('beats', (l) => { beats = l; renderBeat(); });
+api.watchPosts('pieces', (l) => { pieces = l; renderPuzzle(); });
+api.watchDoc('voice', (d) => { voiceData = d.audio || ''; $('#voiceBtn').hidden = !(voiceData && S.voiceOn !== false); });
+api.watchDoc('pulse', (d) => onPulse(d.at));
 api.watchSongs((l) => { songs = l; renderSongs(); });
 api.watchQuiz((list) => { leaders = list; renderLeaders(); });
 if (GUEST && !sessionStorage.getItem('zr_tracked')) { sessionStorage.setItem('zr_tracked', '1'); api.trackOpen(GUEST).catch(() => {}); }
 api.watchMedia((m) => { mediaHero = m.hero || ''; updateHeroImages(); });
-api.watchMessages(false, (list) => { messages = list; renderWall(); syncLanterns(); });
+api.watchMessages(false, (list) => { messages = list; renderWall(); syncLanterns(); renderBalloons(); });
 api.watchPhotos(false, (list) => { photos = list; renderGallery(); });

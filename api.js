@@ -120,6 +120,11 @@ function demoBackend() {
     updatePhoto: async (id, p) => patch('photos', id, p),
     deletePhoto: async (p) => { localStorage.removeItem(K + 'photoFiles_' + p.id); remove('photos', p.id); },
 
+    addPost: async (k, v) => write(k, [...list(k), { ...v, id: newId(), createdAt: Date.now() }]),
+    watchPosts: (k, cb) => watch(k, () => cb(list(k).sort((a, b) => a.createdAt - b.createdAt))),
+    deletePost: async (k, id) => remove(k, id),
+    watchDoc: (k, cb) => watch('doc_' + k, () => cb(read('doc_' + k, {}))),
+    saveDoc: async (k, v) => write('doc_' + k, v),
     addLeaf: async (v) => write('leaves', [...list('leaves'), { ...v, id: newId(), createdAt: Date.now() }]),
     watchLeaves: (cb) => watch('leaves', () => cb(list('leaves').sort((a, b) => a.createdAt - b.createdAt))),
     deleteLeaf: async (id) => remove('leaves', id),
@@ -255,6 +260,11 @@ async function firebaseBackend() {
       await b.commit();
     },
 
+    addPost: (k, v) => setDoc(doc(collection(db, k)), { ...(k === 'bottles' ? { name: v.name, text: v.text } : k === 'beats' ? { name: v.name, bpm: v.bpm } : { name: v.name, color: v.color }), createdAt: serverTimestamp() }),
+    watchDoc: (k, cb) => onSnapshot(doc(db, 'settings', k), (d) => cb(d.data() || {}), () => cb({})),
+    saveDoc: (k, v) => setDoc(doc(db, 'settings', k), v),
+    watchPosts: (k, cb) => live(collection(db, k), (l) => cb(l.reverse())),
+    deletePost: (k, id) => deleteDoc(doc(db, k, id)),
     addLeaf: (v) => setDoc(doc(collection(db, 'leaves')), { name: v.name, color: v.color, createdAt: serverTimestamp() }),
     watchLeaves: (cb) => live(collection(db, 'leaves'), (l) => cb(l.reverse())),
     deleteLeaf: (id) => deleteDoc(doc(db, 'leaves', id)),

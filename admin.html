@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa&family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="admin.css?v=13">
+  <link rel="stylesheet" href="admin.css?v=15">
 </head>
 <body>
   <!-- ========== LOGIN ========== -->
@@ -111,6 +111,16 @@
         </div>
         <div class="card"><h3>شجرة الحب 🌳 <small class="muted" style="font-weight:400" id="leafN"></small></h3><div class="chips-a" id="leafA"></div></div>
         <div class="card"><h3>سما النجوم ✨ <small class="muted" style="font-weight:400" id="starN"></small></h3><div class="chips-a" id="starA"></div></div>
+        <div class="card live-ctrl"><h3>📳 الهزة الجماعية</h3><p class="muted">دوس الزرار في اللحظة الحلوة (دخول العروسين، لبس الدبل…) — كل موبايلات الضيوف اللي فاتحة الموقع هتهتز وتنوّر وتطلع ألعاب نارية في نفس اللحظة. (الاهتزاز بيشتغل على أندرويد، والآيفون بينوّر بس)</p>
+          <button class="btn btn-gold big-pulse" id="sendPulse">📳 اهتزوا كلكم دلوقتي</button></div>
+        <div class="card"><h3>🎤 رسالة ترحيب بصوت العروسين</h3><p class="muted">سجّلوا رسالة قصيرة (لحد ٢٠ ثانية). الضيف أول ما يفتح الدعوة هيسمعها، ويظهر له «أهلًا يا (اسمه)» لو داخل من لينك شخصي.</p>
+          <div class="voice-rec"><button class="btn" id="recVoice"><i class="fa-solid fa-microphone"></i> <span>ابدأ التسجيل</span></button><audio id="voicePrev" controls hidden></audio>
+          <button class="btn btn-gold" id="saveVoice" hidden>حفظ الرسالة</button><button class="btn" id="delVoice" hidden>حذف الرسالة</button><small id="recTime" class="muted"></small></div></div>
+        <div class="card"><h3>نبض واحد 💓 <small class="muted" style="font-weight:400" id="beatN"></small></h3><div class="chips-a" id="beatA"></div></div>
+        <div class="card"><h3>بازل العروسين 🧩 <small class="muted" style="font-weight:400" id="pieceN"></small> <button class="btn btn-sm" id="resetPuzzle" style="float:inline-end">تصفير البازل</button></h3><div class="chips-a" id="pieceA"></div></div>
+        <div class="card"><h3>بحر الأمنيات 🌊 <small class="muted" style="font-weight:400" id="botN"></small></h3><div class="msg-grid" id="botA"></div></div>
+        <div class="card"><h3>حديقة الورد 🌹 <small class="muted" style="font-weight:400" id="roseN"></small></h3><div class="chips-a" id="roseA"></div></div>
+        <div class="card"><h3>جدار البصمات 👆 <small class="muted" style="font-weight:400" id="printN"></small></h3><div class="chips-a" id="printA"></div></div>
         <div class="card"><h3>كبسولة الزمن 🔒 <small class="muted" style="font-weight:400">— الرسايل دي محدش يشوفها غيركم</small></h3><div class="msg-grid" id="capA"></div></div>
       </section>
 
@@ -156,6 +166,6 @@
   <div class="toast" id="toast"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
-  <script type="module" src="admin.js?v=13"></script>
+  <script type="module" src="admin.js?v=15"></script>
 </body>
 </html>

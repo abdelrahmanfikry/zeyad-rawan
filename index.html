@@ -17,7 +17,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="site.css?v=13">
+  <link rel="stylesheet" href="site.css?v=15">
 </head>
 <body class="locked">
   <!-- ================= INTRO (ظرف الدعوة) ================= -->
@@ -51,6 +51,7 @@
   <div class="floaters">
     <button class="fab fab-heart" id="heartBtn" hidden aria-label="Send love"><i class="fa-solid fa-heart"></i><b id="heartCount">0</b></button>
     <button class="fab fab-fw" id="fwBtn" hidden aria-label="Fireworks">🎆</button>
+    <button class="fab fab-voice" id="voiceBtn" hidden aria-label="Voice"><i class="fa-solid fa-microphone-lines"></i></button>
     <button class="fab" id="musicBtn" hidden aria-label="Music"><i class="fa-solid fa-music"></i><span class="eq"><i></i><i></i><i></i></span></button>
     <a class="fab fab-wa" id="waContact" hidden target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
   </div>
@@ -327,6 +328,126 @@
     </div>
   </section>
 
+  <!-- ================= SEA OF WISHES ================= -->
+  <section id="sea" class="section section-sea">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Sea of Wishes">
+        <p class="kicker" data-i18n="sea_kicker">ارمي زجاجتك</p>
+        <h2 data-i18n="sea_title">بحر الأمنيات</h2>
+        <p class="lead" id="seaLead"></p>
+      </header>
+    </div>
+    <div class="sea-stage"><canvas id="seaCanvas"></canvas></div>
+    <div class="container">
+      <div class="sea-form">
+        <input id="seaName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <input id="seaText" maxlength="300" data-i18n-ph="sea_ph" placeholder="اكتب أمنيتك للعروسين…">
+        <button class="btn btn-gold" id="seaAdd"><i class="fa-solid fa-wine-bottle"></i> <span data-i18n="sea_add">ارمي الزجاجة</span></button>
+      </div>
+    </div>
+    <div class="bottle-note" id="bottleNote" hidden><button class="bn-x" aria-label="close">×</button><p id="bnText"></p><b id="bnName"></b></div>
+  </section>
+
+  <!-- ================= ROSE GARDEN ================= -->
+  <section id="garden" class="section section-garden">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Rose Garden">
+        <p class="kicker" data-i18n="gd_kicker">ازرع وردتك</p>
+        <h2 data-i18n="gd_title">حديقة الورد</h2>
+        <p class="lead" id="gardenLead"></p>
+      </header>
+      <div class="garden-stage"><canvas id="gardenCanvas"></canvas><div class="tree-tip" id="gardenTip" hidden></div></div>
+      <div class="tree-form">
+        <div class="tree-colors" id="roseColors"></div>
+        <input id="roseName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <button class="btn btn-gold" id="roseAdd"><i class="fa-solid fa-seedling"></i> <span data-i18n="gd_add">ازرع وردة</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FINGERPRINT WALL ================= -->
+  <section id="prints" class="section section-prints">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Fingerprints">
+        <p class="kicker" data-i18n="fp_kicker">سيب بصمتك</p>
+        <h2 data-i18n="fp_title">جدار البصمات</h2>
+        <p class="lead" id="printsLead"></p>
+      </header>
+      <div class="prints-stage"><canvas id="printsCanvas"></canvas><div class="tree-tip" id="printsTip" hidden></div>
+        <button class="print-pad" id="printPad" aria-label="fingerprint"><i class="fa-solid fa-fingerprint"></i><span data-i18n="fp_hold">اضغط مطوّل بصباعك</span><i class="pad-ring"></i></button>
+      </div>
+      <div class="tree-form">
+        <div class="tree-colors" id="printColors"></div>
+        <input id="printName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ONE HEARTBEAT ================= -->
+  <section id="beat" class="section section-beat">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="One Heartbeat">
+        <p class="kicker" data-i18n="bt_kicker">قلب واحد</p>
+        <h2 data-i18n="bt_title">نبض واحد</h2>
+        <p class="lead" id="beatLead"></p>
+      </header>
+      <div class="beat-stage">
+        <div class="beat-heart" id="beatHeart">♥</div>
+        <div class="beat-bpm"><b id="beatAvg">—</b><small data-i18n="bt_avg">متوسط نبض الضيوف</small></div>
+        <canvas id="beatWave"></canvas>
+      </div>
+      <div class="beat-panel">
+        <input id="beatName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <button class="btn btn-gold" id="beatCam"><i class="fa-solid fa-camera"></i> <span data-i18n="bt_cam">قيس نبضي بالكاميرا</span></button>
+        <button class="btn btn-ghost" id="beatTap"><i class="fa-solid fa-hand-pointer"></i> <span data-i18n="bt_tap">انقر مع نبضك</span></button>
+      </div>
+      <p class="beat-status" id="beatStatus"></p>
+      <video id="beatVideo" playsinline muted hidden></video>
+    </div>
+  </section>
+
+  <!-- ================= MOON ================= -->
+  <section id="moon" class="section section-moon">
+    <canvas class="stars-canvas" id="moonCanvas"></canvas>
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Full Moon">
+        <p class="kicker" data-i18n="mn_kicker">ليلة البدر</p>
+        <h2 data-i18n="mn_title">القمر بيكبر</h2>
+        <p class="lead" id="moonLead"></p>
+      </header>
+      <div class="moon-space"></div>
+    </div>
+  </section>
+
+  <!-- ================= PUZZLE ================= -->
+  <section id="puzzle" class="section section-puzzle">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Puzzle">
+        <p class="kicker" data-i18n="pz_kicker">كمّل الصورة</p>
+        <h2 data-i18n="pz_title">بازل العروسين</h2>
+        <p class="lead" id="puzzleLead"></p>
+      </header>
+      <div class="puzzle-board" id="puzzleBoard"></div>
+      <div class="tree-form">
+        <input id="pieceName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <button class="btn btn-gold" id="pieceAdd"><i class="fa-solid fa-puzzle-piece"></i> <span data-i18n="pz_add">حط قطعتك</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BALLOONS ================= -->
+  <section id="balloons" class="section section-balloons">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Balloons">
+        <p class="kicker" data-i18n="bl_kicker">فرقع واقرا</p>
+        <h2 data-i18n="bl_title">بالونات التهاني</h2>
+        <p class="lead" id="balloonLead"></p>
+      </header>
+    </div>
+    <div class="balloon-sky" id="balloonSky"></div>
+    <div class="bottle-note" id="balloonNote" hidden><button class="bn-x" aria-label="close">×</button><p id="blText"></p><b id="blName"></b></div>
+  </section>
+
   <!-- ================= MESSAGES ================= -->
   <section id="messages" class="section">
     <div class="container">
@@ -532,6 +653,19 @@
     </div>
   </section>
 
+  <!-- ================= RECAP ================= -->
+  <section id="recap" class="section section-recap">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Our Memory">
+        <p class="kicker" data-i18n="rc_kicker">الذكرى</p>
+        <h2 data-i18n="rc_title">فيلم الليلة</h2>
+        <p class="lead" data-i18n="rc_lead">فيلم قصير بيتعمل لوحده من صوركم وتهانيكم وقلوبكم ونجومكم</p>
+      </header>
+      <button class="recap-play reveal" id="recapPlay"><i class="fa-solid fa-play"></i></button>
+    </div>
+  </section>
+  <div class="recap-film" id="recapFilm" hidden><div class="rf-bar"><i id="rfProg"></i></div><button class="rf-x" id="rfClose" aria-label="close">×</button><div class="rf-stage" id="rfStage"></div></div>
+
   <!-- ================= FAQ ================= -->
   <section id="faq" class="section" hidden>
     <div class="container narrow">
@@ -572,6 +706,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <canvas class="fireworks" id="fireworks" hidden></canvas>
+  <div class="pulse-flash" id="pulseFlash" hidden><div><span class="pf-heart">♥</span><h3 id="pfNames"></h3><p id="pfText"></p></div></div>
+  <div class="voice-card" id="voiceCard" hidden><div class="vc-wave"><i></i><i></i><i></i><i></i><i></i></div><div><b id="vcHello"></b><small data-i18n="vc_from">رسالة بصوت العروسين</small></div><button class="bn-x" id="vcClose" aria-label="close">×</button></div>
 
   <!-- زخرفة نباتية (بتتكرر في أركان الغلاف) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -592,6 +728,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
-  <script type="module" src="site.js?v=13"></script>
+  <script type="module" src="site.js?v=15"></script>
 </body>
 </html>

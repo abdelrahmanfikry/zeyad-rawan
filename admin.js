@@ -1,4 +1,4 @@
-import { api, DEMO, OFFLINE, makeImageVariants, normName, slugKey } from './api.js?v=13';
+import { api, DEMO, OFFLINE, makeImageVariants, normName, slugKey } from './api.js?v=15';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -56,6 +56,12 @@ function start() {
     api.watchSongs((l) => { songsA = l; renderFun(); }),
     api.watchLeaves((l) => { leavesA = l; renderFun(); }),
     api.watchStars((l) => { starsA = l; renderFun(); }),
+    api.watchPosts('bottles', (l) => { posts.bottles = l; renderFun(); }),
+    api.watchPosts('roses', (l) => { posts.roses = l; renderFun(); }),
+    api.watchPosts('prints', (l) => { posts.prints = l; renderFun(); }),
+    api.watchPosts('beats', (l) => { posts.beats = l; renderFun(); }),
+    api.watchPosts('pieces', (l) => { posts.pieces = l; renderFun(); }),
+    api.watchDoc('voice', (d) => { voiceA = d.audio || ''; renderVoice(); }),
     api.watchVotes((l) => { votesA = l; renderFun(); }),
     api.watchHearts((n) => { heartsA = n; renderFun(); }),
     api.watchOpens((l) => { opens = l; renderInvites(); renderOverview(); }),
@@ -308,6 +314,8 @@ const PANELS = [
       F('sparklesOn', 'جزيئات ذهبية في الغلاف', { type: 'switch' }),
       F('scratchOn', 'اخدش واكتشف الموعد', { type: 'switch', hint: 'التاريخ متغطي بطبقة دهب والضيف يخدشها بصباعه' }),
       F('heartsOn', 'قلوب لايف', { type: 'switch', hint: 'زرار قلب، كل ضغطة بتطير قلوب على شاشات كل الضيوف' }),
+      F('voiceOn', 'رسالة ترحيب بصوت العروسين 🎤', { type: 'switch', hint: 'بتتسجل من «التفاعل» وبتشتغل أول ما الضيف يفتح الدعوة' }),
+      F('pulseOn', 'الهزة الجماعية 📳', { type: 'switch', hint: 'زرار في «التفاعل» يهز كل موبايلات الضيوف في نفس اللحظة' }),
       F('fireworksOn', 'ألعاب نارية 🎆', { type: 'switch', hint: 'بتنطلق لوحدها لحظة وصول العدّاد للصفر + زرار يطلقها في أي وقت' }),
       F('confettiOn', 'كونفيتي واحتفالية', { type: 'switch', hint: 'عند تأكيد الحضور، وإطلاق فانوس، وهز الموبايل' }), F('floralOn', 'الزخارف النباتية', { type: 'switch' }), F('shimmerOn', 'لمعة الأسماء', { type: 'switch' })]],
     ['صورة الغلاف', [{ custom: 'hero' }]],
@@ -359,8 +367,8 @@ const LABELS = [
   ['started', 'بعد بدء الحفل', 'بدأ الحفل 🎉 نورتونا', 'The celebration has begun 🎉'], ['ended', 'بعد انتهاء الحفل', 'شكرًا لمشاركتنا أجمل ليلة 🤍', 'Thank you for celebrating with us 🤍']
 ];
 // الأقسام الجديدة تتحط جنب الفوانيس لو الترتيب المحفوظ قديم
-const withNew = (o) => { const r = [...(o || [])]; let at = r.indexOf('sky'); for (const k of ['tree', 'stars']) if (!r.includes(k)) r.splice(at < 0 ? r.length : ++at, 0, k); else at = r.indexOf(k); return r; };
-const SECTION_NAMES = { story: 'جملة الـ POV', couple: 'صور العروسين', event: 'تفاصيل الحفل والخريطة', program: 'برنامج الحفل', rsvp: 'تأكيد الحضور', messages: 'دفتر التهاني', photos: 'رفع الصور والمعرض', faq: 'الأسئلة الشائعة', seating: 'ابحث عن ترابيزتك', lovestory: 'قصة حبنا', live: 'البث المباشر', frame: 'إطار الصور', quiz: 'الكويز', sky: 'سما الأمنيات (فوانيس)', tree: 'شجرة الحب 🌳', stars: 'سما النجوم ✨', polls: 'تصويت لايف', songs: 'طلبات الأغاني', capsule: 'كبسولة الزمن', hunt: 'تحدي الصور', playlist: 'قايمة أغانينا' };
+const withNew = (o) => { const r = [...(o || [])]; let at = r.indexOf('sky'); for (const k of ['tree', 'stars', 'sea', 'garden', 'prints', 'beat', 'moon', 'puzzle', 'balloons']) if (!r.includes(k)) r.splice(at < 0 ? r.length : ++at, 0, k); else at = r.indexOf(k); if (r.length && !r.includes('recap')) { const f = r.indexOf('faq'); r.splice(f < 0 ? r.length : f, 0, 'recap'); } return r; };
+const SECTION_NAMES = { story: 'جملة الـ POV', couple: 'صور العروسين', event: 'تفاصيل الحفل والخريطة', program: 'برنامج الحفل', rsvp: 'تأكيد الحضور', messages: 'دفتر التهاني', photos: 'رفع الصور والمعرض', faq: 'الأسئلة الشائعة', seating: 'ابحث عن ترابيزتك', lovestory: 'قصة حبنا', live: 'البث المباشر', frame: 'إطار الصور', quiz: 'الكويز', sky: 'سما الأمنيات (فوانيس)', beat: 'نبض واحد 💓', moon: 'القمر بيكبر 🌙', puzzle: 'بازل العروسين 🧩', balloons: 'بالونات التهاني 🎈', tree: 'شجرة الحب 🌳', stars: 'سما النجوم ✨', sea: 'بحر الأمنيات 🌊', garden: 'حديقة الورد 🌹', prints: 'جدار البصمات 👆', recap: 'فيلم الليلة 🎬', polls: 'تصويت لايف', songs: 'طلبات الأغاني', capsule: 'كبسولة الزمن', hunt: 'تحدي الصور', playlist: 'قايمة أغانينا' };
 const ALL_FIELDS = PANELS.flatMap((p) => p[3].flatMap((g) => g[1])).filter((f) => f.k);
 
 let media = {}, couple = [], dirty = false, panel = 'info', secOrder = [], secHidden = new Set();
@@ -405,7 +413,7 @@ function customHtml(c) {
 }
 function renderSettings() {
   if (dirty) return; // متكتبش فوق تعديلات لسه متحفظتش
-  const all = ['story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'sky', 'tree', 'stars', 'messages', 'photos', 'frame', 'quiz', 'hunt', 'polls', 'songs', 'playlist', 'capsule', 'faq'];
+  const all = ['story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'sky', 'tree', 'stars', 'sea', 'garden', 'prints', 'beat', 'moon', 'puzzle', 'balloons', 'messages', 'photos', 'frame', 'quiz', 'hunt', 'polls', 'songs', 'playlist', 'capsule', 'recap', 'faq'];
   secOrder = [...withNew(S.sectionOrder), ...all].filter((v, i, a) => a.indexOf(v) === i && all.includes(v));
   secHidden = new Set(S.sectionHidden || []);
   $('#settingsForm').innerHTML = `<nav class="subnav">${PANELS.map(([id, t, ic]) => `<button type="button" data-panel="${id}" class="${id === panel ? 'on' : ''}"><i class="${ic}"></i> ${t}</button>`).join('')}</nav>`
@@ -519,10 +527,12 @@ window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault()
 //  التفاعل: قلوب، تصويت، أغاني، كبسولة الزمن
 // ============================================================
 let capsules = [], songsA = [], votesA = [], heartsA = 0, leavesA = [], starsA = [];
+const posts = { bottles: [], roses: [], prints: [], beats: [], pieces: [] };
+let voiceA = '', recBlob = null;
 function renderFun() {
   if (!$('#funStats')) return;
   const nf = new Intl.NumberFormat('ar-EG');
-  $('#funStats').innerHTML = [['fa-solid fa-heart', heartsA, 'قلب لايف'], ['fa-solid fa-square-poll-vertical', votesA.length, 'صوت'], ['fa-solid fa-music', songsA.length, 'طلب أغنية'], ['fa-solid fa-hourglass-half', capsules.length, 'كبسولة'], ['fa-solid fa-tree', leavesA.length, 'قلب على الشجرة'], ['fa-solid fa-star', starsA.length, 'نجمة']]
+  $('#funStats').innerHTML = [['fa-solid fa-heart', heartsA, 'قلب لايف'], ['fa-solid fa-square-poll-vertical', votesA.length, 'صوت'], ['fa-solid fa-music', songsA.length, 'طلب أغنية'], ['fa-solid fa-hourglass-half', capsules.length, 'كبسولة'], ['fa-solid fa-tree', leavesA.length, 'قلب على الشجرة'], ['fa-solid fa-star', starsA.length, 'نجمة'], ['fa-solid fa-wine-bottle', posts.bottles.length, 'زجاجة أمنية'], ['fa-solid fa-seedling', posts.roses.length, 'وردة'], ['fa-solid fa-fingerprint', posts.prints.length, 'بصمة'], ['fa-solid fa-heart-pulse', posts.beats.length, 'نبضة'], ['fa-solid fa-puzzle-piece', Math.min(36, posts.pieces.length) + '/36', 'قطعة بازل']]
     .map(([i, n, l]) => `<div class="stat"><i class="${i}"></i><b>${nf.format(n)}</b><small>${l}</small></div>`).join('');
   const polls = (S.pollsAr || '').split('\n').map((l) => l.split('|').map((x) => x.trim()).filter(Boolean)).filter((l) => l.length >= 3);
   $('#pollRes').innerHTML = polls.length ? polls.map(([q, ...o], pi) => {
@@ -534,6 +544,15 @@ function renderFun() {
   $('#leafA').innerHTML = leavesA.length ? [...leavesA].reverse().map((l) => `<span><i class="dot" style="background:${esc(l.color || '#e0566a')}"></i>${esc(l.name)}<button data-lfdel="${l.id}" title="حذف"><i class="fa-solid fa-xmark"></i></button></span>`).join('') : '<p class="muted">لسه محدش علّق قلب</p>';
   $('#starN').textContent = `— ${nf.format(starsA.length)} نجمة`;
   $('#starA').innerHTML = starsA.length ? [...starsA].reverse().map((g) => `<span>✨ ${esc(g.name)}<button data-stdel="${g.id}" title="حذف"><i class="fa-solid fa-xmark"></i></button></span>`).join('') : '<p class="muted">لسه محدش نوّر نجمة</p>';
+  const chips = (k, empty, ico) => posts[k].length ? [...posts[k]].reverse().map((x) => `<span>${x.color ? `<i class="dot" style="background:${esc(x.color)}"></i>` : ico}${esc(x.name)}<button data-pdel="${k}|${x.id}" title="حذف"><i class="fa-solid fa-xmark"></i></button></span>`).join('') : `<p class="muted">${empty}</p>`;
+  $('#roseN').textContent = `— ${nf.format(posts.roses.length)} وردة`; $('#roseA').innerHTML = chips('roses', 'لسه محدش زرع وردة', '');
+  $('#printN').textContent = `— ${nf.format(posts.prints.length)} بصمة`; $('#printA').innerHTML = chips('prints', 'لسه محدش ساب بصمته', '');
+  $('#beatN').textContent = posts.beats.length ? `— ${nf.format(posts.beats.length)} نبضة · المتوسط ${nf.format(Math.round(posts.beats.reduce((a, b) => a + b.bpm, 0) / posts.beats.length))}` : '';
+  $('#beatA').innerHTML = posts.beats.length ? [...posts.beats].reverse().map((x) => `<span>💓 ${esc(x.name)} · ${x.bpm}<button data-pdel="beats|${x.id}" title="حذف"><i class="fa-solid fa-xmark"></i></button></span>`).join('') : '<p class="muted">لسه محدش قاس نبضه</p>';
+  $('#pieceN').textContent = `— ${nf.format(posts.pieces.length)} قطعة`; $('#pieceA').innerHTML = chips('pieces', 'لسه محدش حط قطعة', '🧩');
+  $('#botN').textContent = `— ${nf.format(posts.bottles.length)} زجاجة`;
+  $('#botA').innerHTML = posts.bottles.length ? [...posts.bottles].reverse().map((b) => `<article class="msg"><div class="msg-head"><b>${esc(b.name)}</b><small>${when(b.createdAt)}</small></div><p>${esc(b.text)}</p>
+      <div class="msg-actions"><button class="icon del" data-pdel="bottles|${b.id}"><i class="fa-regular fa-trash-can"></i></button></div></article>`).join('') : '<p class="muted">لسه محدش رمى زجاجة</p>';
   $('#capA').innerHTML = capsules.length ? capsules.map((c) => `<article class="msg"><div class="msg-head"><b>${esc(c.name)}</b><small>${when(c.createdAt)}</small></div><p>${esc(c.text)}</p>
       <div class="msg-actions"><button class="icon del" data-cpdel="${c.id}"><i class="fa-regular fa-trash-can"></i></button></div></article>`).join('') : '<p class="muted">لسه محدش كتب كبسولة</p>';
 }
@@ -541,11 +560,60 @@ document.addEventListener('click', async (e) => {
   const sd = e.target.closest('[data-sdel]'); const cd = e.target.closest('[data-cpdel]');
   const lf = e.target.closest('[data-lfdel]'); const st = e.target.closest('[data-stdel]');
   try {
+    const pd = e.target.closest('[data-pdel]');
+    if (pd && confirm('حذف نهائي؟')) { const [k, id] = pd.dataset.pdel.split('|'); await api.deletePost(k, id); }
     if (lf && confirm('حذف القلب من الشجرة؟')) await api.deleteLeaf(lf.dataset.lfdel);
     if (st && confirm('حذف النجمة؟')) await api.deleteStar(st.dataset.stdel);
     if (sd && confirm('حذف الطلب؟')) await api.deleteSong(sd.dataset.sdel);
     if (cd && confirm('حذف الكبسولة نهائيًا؟')) await api.deleteCapsule(cd.dataset.cpdel);
   } catch (err) { fail(err); }
+});
+// ---------- الهزة الجماعية ----------
+$('#sendPulse').addEventListener('click', async () => {
+  if (!confirm('هتهز كل موبايلات الضيوف دلوقتي — متأكد؟')) return;
+  try { await api.saveDoc('pulse', { at: Date.now() }); toast('📳 اتبعتت لكل الضيوف'); } catch (err) { fail(err); }
+});
+// ---------- رسالة الصوت ----------
+function renderVoice() {
+  const p = $('#voicePrev'); if (!p) return;
+  const src = recBlob ? p.src : voiceA;
+  if (!recBlob) { if (voiceA) p.src = voiceA; else p.removeAttribute('src'); }
+  p.hidden = !src; $('#saveVoice').hidden = !recBlob; $('#delVoice').hidden = !voiceA || !!recBlob;
+}
+let mediaRec = null, recTimer = 0;
+$('#recVoice').addEventListener('click', async () => {
+  const btn = $('#recVoice');
+  if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const chunks = []; const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find((m) => window.MediaRecorder?.isTypeSupported?.(m)) || '';
+    mediaRec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });
+    mediaRec.ondataavailable = (e) => chunks.push(e.data);
+    mediaRec.onstop = () => {
+      stream.getTracks().forEach((x) => x.stop()); clearInterval(recTimer);
+      recBlob = new Blob(chunks, { type: mediaRec.mimeType || 'audio/webm' });
+      $('#voicePrev').src = URL.createObjectURL(recBlob);
+      btn.classList.remove('rec'); btn.querySelector('span').textContent = 'سجّل تاني'; renderVoice();
+      $('#recTime').textContent = `${Math.round(recBlob.size / 1024)} KB`;
+    };
+    mediaRec.start(); const t0 = Date.now();
+    btn.classList.add('rec'); btn.querySelector('span').textContent = 'إيقاف';
+    recTimer = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); $('#recTime').textContent = `⏺ ${s} / 20 ث`; if (s >= 20) mediaRec.stop(); }, 250);
+  } catch (err) { toast('مفيش صلاحية للمايك', true); }
+});
+$('#saveVoice').addEventListener('click', async () => {
+  if (!recBlob) return;
+  if (recBlob.size > 700 * 1024) return toast('التسجيل كبير — خليه أقصر', true);
+  const audio = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(recBlob); });
+  try { await api.saveDoc('voice', { audio }); recBlob = null; toast('اتحفظت رسالة الترحيب 🎤'); renderVoice(); } catch (err) { fail(err); }
+});
+$('#delVoice').addEventListener('click', async () => {
+  if (!confirm('حذف رسالة الترحيب؟')) return;
+  try { await api.saveDoc('voice', {}); toast('اتحذفت'); } catch (err) { fail(err); }
+});
+$('#resetPuzzle').addEventListener('click', async () => {
+  if (!confirm('مسح كل قطع البازل والبدء من الأول؟')) return;
+  try { for (const x of posts.pieces) await api.deletePost('pieces', x.id); toast('البازل اتصفّر'); } catch (err) { fail(err); }
 });
 $('#clearVotes').addEventListener('click', async () => { if (!confirm('تصفير كل نتايج التصويت؟')) return; try { await api.clearVotes(); toast('اتصفّرت'); } catch (err) { fail(err); } });
 $('#copySongs').addEventListener('click', () => { navigator.clipboard?.writeText(songsA.map((g, i) => `${i + 1}. ${g.song} — ${g.name}`).join('\n')).then(() => toast('القايمة اتنسخت — ابعتها للدي جي')); });

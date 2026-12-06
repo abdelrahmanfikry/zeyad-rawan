@@ -60,7 +60,7 @@ export const DEFAULT_SETTINGS = {
   shimmerOn: true,
 
   // ---- الأقسام (الترتيب + المخفي) ----
-  sectionOrder: ["story", "lovestory", "couple", "event", "program", "rsvp", "seating", "live", "sky", "tree", "stars", "messages", "photos", "frame", "quiz", "hunt", "polls", "songs", "playlist", "capsule", "faq"],
+  sectionOrder: ["story", "lovestory", "couple", "event", "program", "rsvp", "seating", "live", "sky", "tree", "stars", "sea", "garden", "prints", "beat", "moon", "puzzle", "balloons", "messages", "photos", "frame", "quiz", "hunt", "polls", "songs", "playlist", "capsule", "recap", "faq"],
   sectionHidden: [],
 
   // ---- محتوى إضافي ----
@@ -89,7 +89,9 @@ export const DEFAULT_SETTINGS = {
   scratchOn: true,             // التاريخ متغطي بدهب والضيف يخدشه
   confettiOn: true,            // كونفيتي عند تأكيد الحضور وهز الموبايل
   capsuleDate: "",
-  fireworksOn: true,           // ألعاب نارية لحظة وصول العدّاد للصفر + زرار إطلاق             // تاريخ فتح كبسولة الزمن (الافتراضي: بعد الخطوبة بسنة)
+  fireworksOn: true,
+  voiceOn: true,               // رسالة ترحيب بصوت العروسين (بتتسجل من اللوحة)
+  pulseOn: true,               // الهزة الجماعية من اللوحة           // ألعاب نارية لحظة وصول العدّاد للصفر + زرار إطلاق             // تاريخ فتح كبسولة الزمن (الافتراضي: بعد الخطوبة بسنة)
 
   // ---- تصويت لايف: كل سطر "السؤال | اختيار | اختيار | ..." ----
   pollsAr: "مين هيعيّط الأول؟ | زياد | روان | الاتنين 😂\nمين هيرقص أكتر؟ | زياد | روان | العيلة كلها",
