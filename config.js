@@ -1,0 +1,46 @@
+// ============================================================
+//  إعدادات الموقع — ده الملف الوحيد اللي محتاج تعدّله
+// ============================================================
+
+// 1) بيانات مشروع Firebase (من Firebase Console ← Project settings ← Your apps ← Web app)
+//    طول ما القيم دي فاضية، الموقع بيشتغل "وضع تجريبي" والبيانات بتتحفظ على الجهاز بس.
+export const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+
+// 2) مكان حفظ الصور:
+//    false = الصور بتتضغط وتتحفظ جوه Firestore (شغال على الخطة المجانية Spark) ← الافتراضي
+//    true  = الصور بتترفع على Firebase Storage (محتاج خطة Blaze)
+export const USE_FIREBASE_STORAGE = false;
+
+// 3) القيم الافتراضية — بتظهر لحد ما تحفظ إعداداتك من لوحة التحكم (admin.html)
+export const DEFAULT_SETTINGS = {
+  groomAr: "زياد",
+  brideAr: "روان",
+  groomEn: "Zeyad",
+  brideEn: "Rawan",
+  taglineAr: "بكل الحب، ندعوكم لمشاركتنا فرحة خطوبتنا",
+  taglineEn: "are getting engaged",
+  povAr: "الخطوبة قرّبت… وأنا لسه مش عارفة أختار بين الفستانين 🤍",
+  povEn: "The engagement is almost here… and I still can't choose between the two dresses 🤍",
+  eventDate: "2025-11-07T19:00",
+  venueAr: "قاعة ديفا جاردن",
+  venueEn: "Diva Garden Hall",
+  addressAr: "طلخا، المنصورة، مصر",
+  addressEn: "Talkha, Mansoura, Egypt",
+  mapQuery: "Diva Garden Hall Talkha",
+  dressCodeAr: "",
+  dressCodeEn: "",
+  instagram: "rawannamr",
+  hashtag: "#ZeyadAndRawan",
+  siteUrl: "https://zeyadandrawan.site",
+  rsvpOpen: true,
+  messagesOpen: true,
+  uploadsOpen: true,
+  moderation: false
+};

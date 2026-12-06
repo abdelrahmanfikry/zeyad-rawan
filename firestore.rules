@@ -1,0 +1,86 @@
+rules_version = '2';
+// قواعد أمان Firestore — الضيوف يقدروا يضيفوا بس، والأدمن بس اللي يعدّل ويحذف ويشوف الحضور
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function cfg(key, def) {
+      return exists(/databases/$(database)/documents/settings/site)
+        ? get(/databases/$(database)/documents/settings/site).data.get(key, def)
+        : def;
+    }
+    function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    // لو المراجعة شغالة، أي إضافة جديدة لازم تيجي approved = false
+    function okApproval() { return request.resource.data.approved == (cfg('moderation', false) != true); }
+    function stamped() { return request.resource.data.createdAt == request.time; }
+
+    match /settings/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false; // بيتضاف من Firebase Console بس
+    }
+
+    match /messages/{id} {
+      allow read: if resource.data.approved == true || isAdmin();
+      allow create: if cfg('messagesOpen', true) == true
+        && request.resource.data.keys().hasOnly(['name', 'relation', 'type', 'text', 'drawing', 'likes', 'approved', 'createdAt'])
+        && str(request.resource.data.name, 1, 40)
+        && str(request.resource.data.relation, 0, 60)
+        && str(request.resource.data.text, 0, 600)
+        && str(request.resource.data.drawing, 0, 400000)
+        && ((request.resource.data.type == 'text' && request.resource.data.text.size() > 0)
+            || (request.resource.data.type == 'drawing' && request.resource.data.drawing.size() > 100))
+        && request.resource.data.likes == 0
+        && okApproval() && stamped();
+      // الضيف يقدر يزوّد/ينقّص اللايك بواحد بس
+      allow update: if isAdmin() || (
+        resource.data.approved == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+        && (request.resource.data.likes == resource.data.likes + 1
+            || (request.resource.data.likes == resource.data.likes - 1 && resource.data.likes > 0)));
+      allow delete: if isAdmin();
+    }
+
+    match /photos/{id} {
+      allow read: if resource.data.approved == true || isAdmin();
+      allow create: if cfg('uploadsOpen', true) == true
+        && request.resource.data.keys().hasOnly(['name', 'thumb', 'url', 'storage', 'w', 'h', 'approved', 'createdAt'])
+        && str(request.resource.data.name, 0, 40)
+        && str(request.resource.data.thumb, 100, 150000)
+        && str(request.resource.data.url, 0, 1000)
+        && str(request.resource.data.storage, 0, 200)
+        && okApproval() && stamped();
+      allow update, delete: if isAdmin();
+    }
+
+    // النسخة الكاملة من الصورة (لما الصور بتتحفظ جوه Firestore)
+    match /photoFiles/{id} {
+      allow read: if isAdmin()
+        || get(/databases/$(database)/documents/photos/$(id)).data.approved == true;
+      allow create: if cfg('uploadsOpen', true) == true
+        && request.resource.data.keys().hasOnly(['data'])
+        && str(request.resource.data.data, 100, 1000000);
+      allow delete: if isAdmin();
+    }
+
+    match /rsvps/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if cfg('rsvpOpen', true) == true
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'attending', 'guests', 'note', 'createdAt'])
+        && str(request.resource.data.name, 1, 60)
+        && str(request.resource.data.phone, 0, 30)
+        && request.resource.data.attending is bool
+        && request.resource.data.guests is int
+        && request.resource.data.guests >= 0 && request.resource.data.guests <= 20
+        && str(request.resource.data.note, 0, 500)
+        && stamped();
+    }
+  }
+}

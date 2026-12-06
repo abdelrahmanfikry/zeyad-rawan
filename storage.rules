@@ -1,0 +1,13 @@
+rules_version = '2';
+// مطلوب بس لو USE_FIREBASE_STORAGE = true في config.js (خطة Blaze)
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /photos/{file} {
+      allow read: if true;
+      allow create: if request.resource.size < 4 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth != null
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+  }
+}
