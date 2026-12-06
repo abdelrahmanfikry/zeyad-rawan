@@ -5,12 +5,12 @@
 // 1) بيانات مشروع Firebase (من Firebase Console ← Project settings ← Your apps ← Web app)
 //    طول ما القيم دي فاضية، الموقع بيشتغل "وضع تجريبي" والبيانات بتتحفظ على الجهاز بس.
 export const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyCm_TvsM9urSQSZr_7lJ_mJlJPj35SYXuE",
+  authDomain: "zeyad-rawan.firebaseapp.com",
+  projectId: "zeyad-rawan",
+  storageBucket: "zeyad-rawan.firebasestorage.app",
+  messagingSenderId: "341785481653",
+  appId: "1:341785481653:web:cbf1515107c9c57fcbc9fc"
 };
 
 // 2) مكان حفظ الصور:
@@ -40,7 +40,7 @@ export const DEFAULT_SETTINGS = {
   dressCodeEn: "",
   instagram: "rawannamr",
   hashtag: "#ZeyadAndRawan",
-  siteUrl: "https://zeyadandrawan.site",
+  siteUrl: "https://abdelrahmanfikry.github.io/zeyad-rawan/",
   rsvpOpen: true,
   messagesOpen: true,
   uploadsOpen: true,
