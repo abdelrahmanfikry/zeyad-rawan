@@ -220,3 +220,9 @@ select { width: auto; }
 .lab-row input:focus { outline: none; border-color: var(--gold); }
 @media (max-width: 860px) { .lab-row { grid-template-columns: 1fr; } .subnav button { flex: 1 1 auto; justify-content: center; } }
 .invites li { grid-template-columns: auto auto 1fr auto auto; }
+
+.invites li { grid-template-columns: auto auto auto 1fr repeat(4, auto); }
+.pill.seen { background: #e8eef7; color: #2f5d8a; }
+.qz-admin { list-style: none; display: grid; gap: 6px; margin-top: 8px; max-height: 240px; overflow: auto; }
+.qz-admin li { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; }
+@media (max-width: 860px) { .invites li { grid-template-columns: 1fr auto auto; } .invites .mono-url { grid-column: 1 / -1; } }

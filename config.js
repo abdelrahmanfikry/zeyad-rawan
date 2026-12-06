@@ -59,7 +59,7 @@ export const DEFAULT_SETTINGS = {
   shimmerOn: true,
 
   // ---- الأقسام (الترتيب + المخفي) ----
-  sectionOrder: ["story", "couple", "event", "program", "rsvp", "seating", "messages", "photos", "faq"],
+  sectionOrder: ["story", "lovestory", "couple", "event", "program", "rsvp", "seating", "live", "messages", "photos", "frame", "quiz", "faq"],
   sectionHidden: [],
 
   // ---- محتوى إضافي ----
@@ -74,6 +74,23 @@ export const DEFAULT_SETTINGS = {
   maxGuests: 10,
   phoneRequired: false,
   rsvpDeadline: "",
+
+  // ---- قصة حبنا: كل سطر "التاريخ | العنوان | وصف قصير" ----
+  loveStoryAr: "2022 | أول لقاء | صدفة جميلة غيّرت كل حاجة\n2024 | طلب الإيد | قال الكلمة وقلبي قال نعم\n2025 | الخطوبة | بداية الحكاية الرسمية 💍",
+  loveStoryEn: "2022 | First meeting | A beautiful coincidence\n2024 | The proposal | He asked, my heart said yes\n2025 | Engagement | The official beginning 💍",
+
+  // ---- كويز: كل سطر "السؤال | الإجابة الصح | غلط | غلط" ----
+  quizAr: "اتقابلوا فين أول مرة؟ | في الجامعة | في الشغل | في فرح\nمين اللي بيتأخر أكتر؟ | روان | زياد | الاتنين\nأكلتهم المفضلة؟ | بيتزا | كشري | سوشي",
+  quizEn: "Where did they first meet? | University | Work | A wedding\nWho is always late? | Rawan | Zeyad | Both\nTheir favourite food? | Pizza | Koshary | Sushi",
+
+  // ---- بث مباشر (لينك يوتيوب أو فيسبوك) ----
+  liveUrl: "",
+
+  // ---- إطار الصور ----
+  frameTextAr: "",
+
+  // ---- رسالة التذكير بالواتساب ({name} = اسم الضيف، {link} = لينكه) ----
+  reminderAr: "{name} 🤍 بنفكّرك إن خطوبة زياد وروان بكرة! مستنيينك\n{link}",
 
   // ---- الترابيزات: كل سطر "الاسم | رقم الترابيزة" ----
   seatingList: "",

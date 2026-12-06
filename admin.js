@@ -1,4 +1,4 @@
-import { api, DEMO, OFFLINE, makeImageVariants } from './api.js?v=8';
+import { api, DEMO, OFFLINE, makeImageVariants, normName, slugKey } from './api.js?v=9';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -51,6 +51,8 @@ function start() {
     api.watchSettings((s) => { S = s; renderSettings(); renderShare(); renderOverview(); renderInvites(); $('#brandMono').textContent = `${(S.groomEn || ' ')[0]}&${(S.brideEn || ' ')[0]}`; }),
     api.watchMedia((m) => { media = m; renderHeroPreview(); }),
     api.watchCouple((l) => { couple = l; renderCoupleAdmin(); }),
+    api.watchQuiz((l) => { quizRes = l; renderQuizAdmin(); }),
+    api.watchOpens((l) => { opens = l; renderInvites(); renderOverview(); }),
     api.watchRsvps((l) => { rsvps = l; renderRsvps(); renderOverview(); renderInvites(); }),
     api.watchMessages(true, (l) => { messages = l; renderMessages(); renderOverview(); }),
     api.watchPhotos(true, (l) => { photos = l; renderPhotos(); renderOverview(); })
@@ -96,7 +98,8 @@ function renderOverview() {
     stat('fa-regular fa-face-frown', no.length, 'اعتذار'),
     stat('fa-regular fa-envelope', messages.length, 'تهنئة', pendM ? `${pendM} في الانتظار` : ''),
     stat('fa-regular fa-images', photos.length, 'صورة', pendP ? `${pendP} في الانتظار` : ''),
-    stat('fa-regular fa-heart', likes, 'إعجاب')
+    stat('fa-regular fa-heart', likes, 'إعجاب'),
+    stat('fa-regular fa-envelope-open', opens.length, 'ضيف فتح دعوته')
   ].join('');
   const total = Math.max(1, rsvps.length);
   $('#rsvpChart').innerHTML = [['حاضر', yes.length, 'var(--ok)'], ['معتذر', no.length, 'var(--bad)']]
@@ -172,7 +175,7 @@ function renderMessages() {
     <article class="msg ${m.approved ? '' : 'pending'}">
       <div class="msg-head"><div><b>${esc(m.name)}</b> ${m.relation ? `<small>· ${esc(m.relation)}</small>` : ''}</div>
         <span class="pill ${m.approved ? 'yes' : 'wait'}">${m.approved ? 'ظاهرة' : 'انتظار'}</span></div>
-      ${m.type === 'drawing' ? `<img src="${esc(m.drawing)}" alt="">` : `<p>${esc(m.text)}</p>`}
+      ${m.type === 'drawing' ? `<img src="${esc(m.drawing)}" alt="">` : m.type === 'voice' ? `<audio controls preload="none" src="${esc(m.audio)}" style="width:100%"></audio>` : `<p>${esc(m.text)}</p>`}
       <div class="msg-actions"><span class="likes"><i class="fa-regular fa-heart"></i> ${m.likes || 0} · ${when(m.createdAt)}</span>
         <button class="icon" data-act="toggle" data-id="${m.id}" title="${m.approved ? 'إخفاء' : 'إظهار'}"><i class="fa-solid fa-eye${m.approved ? '-slash' : ''}"></i></button>
         <button class="icon del" data-act="del" data-id="${m.id}" title="حذف"><i class="fa-regular fa-trash-can"></i></button></div>
@@ -302,6 +305,10 @@ const PANELS = [
     ['ترتيب وإظهار الأقسام', [{ custom: 'sections' }]],
     ['صور العروسين', [{ custom: 'couple' }]],
     ['برنامج الحفل', [F('programAr', 'البرنامج (عربي) — كل سطر: الوقت | الفقرة', { type: 'area', rows: 6, hint: 'مثال: 20:00 | دخول العروسين' }), F('programEn', 'Programme (English)', { type: 'area', rows: 6, dir: 'ltr' })]],
+    ['قصة حبنا', [F('loveStoryAr', 'كل سطر: التاريخ | العنوان | وصف قصير', { type: 'area', rows: 5, hint: 'مثال: 2024 | طلب الإيد | قال الكلمة وقلبي قال نعم' }), F('loveStoryEn', 'Date | Title | Short text', { type: 'area', rows: 5, dir: 'ltr' })]],
+    ['الكويز', [F('quizAr', 'كل سطر: السؤال | الإجابة الصح | غلط | غلط', { type: 'area', rows: 5, hint: 'الإجابات بتتلخبط لوحدها — أول إجابة هي الصح دايمًا' }), F('quizEn', 'Question | Correct | Wrong | Wrong', { type: 'area', rows: 5, dir: 'ltr' }), { custom: 'quizResults' }]],
+    ['البث المباشر', [F('liveUrl', 'لينك البث (يوتيوب أو فيسبوك)', { dir: 'ltr', type: 'url', hint: 'لينك يوتيوب بيتعرض جوه الموقع، وأي لينك تاني بيظهر زرار — سيبه فاضي لإخفاء القسم' })]],
+    ['إطار الصور', [F('frameTextAr', 'السطر الصغير تحت الأسماء في الإطار (اختياري)', { hint: 'الافتراضي: التاريخ + الهاشتاج' })]],
     ['الترابيزات (ابحث عن ترابيزتك)', [F('seatingList', 'كل سطر: اسم الضيف | رقم الترابيزة', { type: 'area', rows: 6, hint: 'مثال: أحمد علي | 5 — الضيف يكتب اسمه في الموقع ويعرف ترابيزته. سيبه فاضي لإخفاء القسم' })]],
     ['الأسئلة الشائعة', [F('faqAr', 'كل سطر: السؤال | الإجابة', { type: 'area', rows: 5 }), F('faqEn', 'Question | Answer', { type: 'area', rows: 5, dir: 'ltr' })]],
     ['شريط إعلان أعلى الموقع', [F('announcementAr', 'الإعلان (عربي)', { hint: 'مثال: تم تغيير مكان الحفل — سيبه فاضي لإخفائه' }), F('announcementEn', 'Announcement (English)', { dir: 'ltr' })]]
@@ -311,6 +318,7 @@ const PANELS = [
       F('moderation', 'مراجعة قبل النشر', { type: 'switch', hint: 'أي تهنئة أو صورة جديدة متظهرش غير بعد موافقتك' })]],
     ['تأكيد الحضور', [F('rsvpDeadline', 'آخر موعد للرد (اختياري)', { type: 'datetime-local', hint: 'بعده الفورم بيقفل لوحده' }), F('maxGuests', 'أقصى عدد أفراد للرد الواحد', { type: 'number' }),
       F('phoneRequired', 'رقم الموبايل إجباري', { type: 'switch' })]],
+    ['التذكير بالواتساب', [F('reminderAr', 'نص رسالة التذكير — {name} = اسم الضيف، {link} = لينكه', { type: 'area', rows: 3 })]],
     ['يوم الحفل', [F('eventDayMode', 'وضع يوم الحفل التلقائي', { type: 'switch', hint: 'قبل الحفل بساعتين: رفع الصور والترابيزات والتهاني بيطلعوا أول الموقع، وتأكيد الحضور والعدّاد بيختفوا' })]],
     ['نسخة احتياطية', [{ custom: 'backup' }]]
   ]],
@@ -334,7 +342,7 @@ const LABELS = [
   ['since_engagement', 'فوق العدّاد بعد الخطوبة', 'مرّ على خطوبتنا', 'Engaged for'],
   ['started', 'بعد بدء الحفل', 'بدأ الحفل 🎉 نورتونا', 'The celebration has begun 🎉'], ['ended', 'بعد انتهاء الحفل', 'شكرًا لمشاركتنا أجمل ليلة 🤍', 'Thank you for celebrating with us 🤍']
 ];
-const SECTION_NAMES = { story: 'جملة الـ POV', couple: 'صور العروسين', event: 'تفاصيل الحفل والخريطة', program: 'برنامج الحفل', rsvp: 'تأكيد الحضور', messages: 'دفتر التهاني', photos: 'رفع الصور والمعرض', faq: 'الأسئلة الشائعة', seating: 'ابحث عن ترابيزتك' };
+const SECTION_NAMES = { story: 'جملة الـ POV', couple: 'صور العروسين', event: 'تفاصيل الحفل والخريطة', program: 'برنامج الحفل', rsvp: 'تأكيد الحضور', messages: 'دفتر التهاني', photos: 'رفع الصور والمعرض', faq: 'الأسئلة الشائعة', seating: 'ابحث عن ترابيزتك', lovestory: 'قصة حبنا', live: 'البث المباشر', frame: 'إطار الصور', quiz: 'الكويز' };
 const ALL_FIELDS = PANELS.flatMap((p) => p[3].flatMap((g) => g[1])).filter((f) => f.k);
 
 let media = {}, couple = [], dirty = false, panel = 'info', secOrder = [], secHidden = new Set();
@@ -357,6 +365,7 @@ function customHtml(c) {
   if (c === 'couple') return `<div class="wide"><div class="couple-admin" id="coupleAdmin"></div>
       <label class="btn" style="margin-top:10px"><i class="fa-solid fa-images"></i> إضافة صور<input type="file" id="coupleFile" accept="image/*" multiple hidden></label>
       <small class="muted" style="display:block;margin-top:6px">بتظهر في قسم «حكايتنا بالصور» — رتّبها بالأسهم.</small></div>`;
+  if (c === 'quizResults') return `<div class="wide"><b style="font-size:.88rem">نتايج الضيوف</b><ul class="qz-admin" id="qzAdmin"></ul></div>`;
   if (c === 'backup') return `<div class="wide row" style="justify-content:flex-start;margin:0">
       <button type="button" class="btn" id="backupDl"><i class="fa-solid fa-download"></i> تحميل نسخة من الإعدادات</button>
       <label class="btn"><i class="fa-solid fa-upload"></i> استرجاع من ملف<input type="file" id="backupUp" accept="application/json" hidden></label>
@@ -368,13 +377,13 @@ function customHtml(c) {
 }
 function renderSettings() {
   if (dirty) return; // متكتبش فوق تعديلات لسه متحفظتش
-  const all = ['story', 'couple', 'event', 'program', 'rsvp', 'seating', 'messages', 'photos', 'faq'];
+  const all = ['story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'messages', 'photos', 'frame', 'quiz', 'faq'];
   secOrder = [...(S.sectionOrder || []), ...all].filter((v, i, a) => a.indexOf(v) === i && all.includes(v));
   secHidden = new Set(S.sectionHidden || []);
   $('#settingsForm').innerHTML = `<nav class="subnav">${PANELS.map(([id, t, ic]) => `<button type="button" data-panel="${id}" class="${id === panel ? 'on' : ''}"><i class="${ic}"></i> ${t}</button>`).join('')}</nav>`
     + PANELS.map(([id, , , groups]) => `<div class="panel ${id === panel ? 'on' : ''}" data-panel="${id}">${groups.map(([title, fields]) =>
       `<fieldset><legend>${title}</legend><div class="fgrid">${fields.map((f) => (f.custom ? customHtml(f.custom) : fieldHtml(f))).join('')}</div></fieldset>`).join('')}</div>`).join('');
-  renderHeroPreview(); renderSecList(); renderCoupleAdmin();
+  renderHeroPreview(); renderSecList(); renderCoupleAdmin(); renderQuizAdmin();
   $('#heroFile').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
     try { toast('جاري الرفع…'); const v = await makeImageVariants(f, 1800); await api.saveMedia({ hero: v.full }); toast('اتحفظت صورة الغلاف ✓'); } catch (err) { fail(err); }
@@ -410,6 +419,11 @@ function renderSecList() {
     <button type="button" class="icon" data-mv="1" data-id="${id}" ${i < secOrder.length - 1 ? '' : 'disabled'}><i class="fa-solid fa-arrow-down"></i></button>
     <label class="switch mini"><input type="checkbox" data-show="${id}" ${secHidden.has(id) ? '' : 'checked'}></label></li>`).join('');
 }
+let quizRes = [], opens = [];
+function renderQuizAdmin() {
+  const ul = $('#qzAdmin'); if (!ul) return;
+  ul.innerHTML = quizRes.length ? quizRes.slice(0, 30).map((q) => `<li><b>${esc(q.name)}</b><span>${q.score}/${q.total}</span><button type="button" class="icon del" data-qdel="${q.id}"><i class="fa-regular fa-trash-can"></i></button></li>`).join('') : '<li class="muted">لسه محدش لعب</li>';
+}
 function renderCoupleAdmin() {
   const box = $('#coupleAdmin'); if (!box) return;
   box.innerHTML = couple.length ? couple.map((c, i) => `<div class="c-item"><img src="${esc(c.img)}" alt="">
@@ -436,6 +450,8 @@ $('#settingsForm').addEventListener('click', async (e) => {
     try { await Promise.all([api.updateCouple(couple[i].id, { order: couple[j].order }), api.updateCouple(couple[j].id, { order: couple[i].order })]); } catch (err) { fail(err); }
     return;
   }
+  const qd = e.target.closest('[data-qdel]');
+  if (qd && confirm('حذف النتيجة دي؟')) { try { await api.deleteQuiz(qd.dataset.qdel); } catch (err) { fail(err); } return; }
   const cd = e.target.closest('[data-cdel]');
   if (cd && confirm('حذف الصورة؟')) { try { await api.deleteCouple(cd.dataset.cdel); toast('اتحذفت'); } catch (err) { fail(err); } }
 });
@@ -491,23 +507,81 @@ $('#inviteNames').addEventListener('input', () => { guestsEdited = true; renderI
 $('#saveGuests').addEventListener('click', async () => {
   try { await api.saveSettings({ guestList: $('#inviteNames').value.trim() }); guestsEdited = false; toast('اتحفظت قائمة الضيوف ✓'); } catch (err) { fail(err); }
 });
-function renderInvites() {
-  if (!guestsEdited && document.activeElement !== $('#inviteNames')) $('#inviteNames').value = S.guestList || '';
-  const names = $('#inviteNames').value.split('\n').map((n) => n.trim()).filter(Boolean).slice(0, 500);
-  const byName = new Map(rsvps.map((r) => [norm(r.name), r]));
-  let yes = 0, no = 0;
-  $('#inviteList').innerHTML = names.map((n) => {
-    const r = byName.get(norm(n));
-    if (r) r.attending ? yes++ : no++;
-    const st = r ? `<span class="pill ${r.attending ? 'yes' : 'no'}">${r.attending ? `حاضر (${r.guests || 1})` : 'معتذر'}</span>` : '<span class="pill wait">لم يرد</span>';
-    const url = siteURL() + '?to=' + encodeURIComponent(n);
-    const msg = encodeURIComponent(`${n}، بكل الحب ندعوك لحضور خطوبة ${S.groomAr} و ${S.brideAr} 🤍\n${url}`);
-    return `<li><b>${esc(n)}</b>${st}<span class="mono-url">${esc(url)}</span>
-      <a class="icon" href="https://wa.me/?text=${msg}" target="_blank" title="واتساب"><i class="fa-brands fa-whatsapp"></i></a>
-      <button class="icon" data-url="${esc(url)}" title="نسخ"><i class="fa-regular fa-copy"></i></button></li>`;
-  }).join('');
-  $('#inviteStats').textContent = names.length ? `${names.length} ضيف · ${yes} حاضر · ${no} معتذر · ${names.length - yes - no} لم يرد` : '';
+function guestRows() {
+  return $('#inviteNames').value.split('\n').map((l) => l.split('|').map((x) => x.trim())).filter((l) => l[0]).slice(0, 500)
+    .map(([name, phone = '']) => ({ name, phone: phone.replace(/[^\d+]/g, '') }));
 }
+const waNum = (p) => (p || '').replace(/^\+/, '').replace(/^0/, '20');
+function renderInvites() {
+  if (!$('#inviteNames')) return;
+  if (!guestsEdited && document.activeElement !== $('#inviteNames')) $('#inviteNames').value = S.guestList || '';
+  const guests = guestRows();
+  const byName = new Map(rsvps.map((r) => [normName(r.name), r]));
+  const opened = new Map(opens.map((o) => [o.id, o]));
+  let yes = 0, no = 0, op = 0;
+  $('#inviteList').innerHTML = guests.map((g, i) => {
+    const r = byName.get(normName(g.name)); const o = opened.get(slugKey(g.name));
+    if (r) r.attending ? yes++ : no++; if (o) op++;
+    const st = r ? `<span class="pill ${r.attending ? 'yes' : 'no'}">${r.attending ? `حاضر (${r.guests || 1})` : 'معتذر'}</span>` : '<span class="pill wait">لم يرد</span>';
+    const seen = o ? `<span class="pill seen" title="آخر مرة: ${when(o.last)}"><i class="fa-regular fa-eye"></i> ${o.count}</span>` : '<span class="pill">لم يفتح</span>';
+    const url = siteURL() + '?to=' + encodeURIComponent(g.name);
+    const inv = encodeURIComponent(`${g.name}، بكل الحب ندعوك لحضور خطوبة ${S.groomAr} و ${S.brideAr} 🤍\n${url}`);
+    const rem = encodeURIComponent((S.reminderAr || '').replace(/\{name\}/g, g.name).replace(/\{link\}/g, url));
+    const to = g.phone ? waNum(g.phone) : '';
+    return `<li><b>${esc(g.name)}</b>${st}${seen}<span class="mono-url">${esc(url)}</span>
+      <a class="icon" href="https://wa.me/${to}?text=${inv}" target="_blank" title="إرسال الدعوة"><i class="fa-brands fa-whatsapp"></i></a>
+      <a class="icon" href="https://wa.me/${to}?text=${rem}" target="_blank" title="تذكير"><i class="fa-regular fa-bell"></i></a>
+      <button class="icon" data-card="${i}" title="كارت دعوة صورة"><i class="fa-regular fa-image"></i></button>
+      <button class="icon" data-url="${esc(url)}" title="نسخ اللينك"><i class="fa-regular fa-copy"></i></button></li>`;
+  }).join('');
+  $('#inviteStats').textContent = guests.length ? `${guests.length} ضيف · فتح ${op} · ${yes} حاضر · ${no} معتذر · ${guests.length - yes - no} لم يرد` : '';
+}
+
+// كارت دعوة صورة بمقاس الستوري باسم الضيف
+async function makeCard(name) {
+  const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const TH = { champagne: ['#c9a86a', '#1c1814'], rose: ['#d4a5a0', '#2a1c1f'], emerald: ['#b9a26a', '#0f2a24'], navy: ['#c8b07a', '#121a2c'], noir: ['#d9d9d9', '#0e0e0e'] };
+  const [gold, ink] = S.theme === 'custom' ? [S.colorGold, S.colorInk] : (TH[S.theme] || TH.champagne);
+  const bg = x.createRadialGradient(W / 2, 500, 50, W / 2, 800, 1300); bg.addColorStop(0, '#3a2f25'); bg.addColorStop(1, ink);
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  x.strokeStyle = gold; x.lineWidth = 3; x.strokeRect(60, 60, W - 120, H - 120); x.lineWidth = 1.2; x.strokeRect(78, 78, W - 156, H - 156);
+  await Promise.all(['130px "Pinyon Script"', '60px "Aref Ruqaa"', '40px "Cormorant Garamond"'].map((f) => document.fonts.load(f).catch(() => {})));
+  x.textAlign = 'center';
+  x.fillStyle = gold; x.font = '600 30px "Cormorant Garamond", serif'; x.fillText('S A V E   T H E   D A T E', W / 2, 330);
+  x.fillStyle = '#efe5d6'; x.font = '60px "Aref Ruqaa", serif'; x.fillText(`إلى ${name}`, W / 2, 470);
+  x.fillStyle = '#fff'; x.font = '150px "Pinyon Script", serif'; x.fillText(S.groomEn, W / 2, 720);
+  x.fillStyle = gold; x.font = '110px "Pinyon Script", serif'; x.fillText('&', W / 2, 840);
+  x.fillStyle = '#fff'; x.font = '150px "Pinyon Script", serif'; x.fillText(S.brideEn, W / 2, 990);
+  x.fillStyle = '#efe5d6'; x.font = '52px "Aref Ruqaa", serif'; x.fillText(`يتشرفان بدعوتكم لحفل خطوبتهما`, W / 2, 1110);
+  const ev = eventMs();
+  if (ev) {
+    const f = (o) => new Intl.DateTimeFormat('en-GB', { timeZone: TZ, ...o }).format(ev);
+    x.fillStyle = gold; x.font = '400 150px "Cormorant Garamond", serif'; x.fillText(f({ day: '2-digit' }), W / 2, 1320);
+    x.font = '600 34px "Cormorant Garamond", serif';
+    x.fillText(`${f({ weekday: 'long' }).toUpperCase()}   ·   ${f({ month: 'long' }).toUpperCase()}   ·   ${f({ year: 'numeric' })}`, W / 2, 1385);
+    x.fillStyle = '#efe5d6'; x.font = '40px "IBM Plex Sans Arabic", sans-serif';
+    x.fillText(new Intl.DateTimeFormat('ar-EG', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(ev) + ' — ' + (S.venueAr || ''), W / 2, 1460);
+  }
+  try {
+    const qrImg = await new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = rej; i.src = qr(siteURL() + '?to=' + encodeURIComponent(name), 400); });
+    x.fillStyle = '#fff'; x.fillRect(W / 2 - 115, 1530, 230, 230); x.drawImage(qrImg, W / 2 - 105, 1540, 210, 210);
+  } catch { x.fillStyle = gold; x.font = '34px "Cormorant Garamond", serif'; x.fillText(siteURL(), W / 2, 1640); }
+  return new Promise((r) => c.toBlob(r, 'image/png'));
+}
+$('#inviteList').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-card]'); if (!b) return;
+  const g = guestRows()[+b.dataset.card]; b.disabled = true;
+  try { download(await makeCard(g.name), `دعوة-${g.name}.png`); } catch (err) { fail(err); }
+  b.disabled = false;
+});
+$('#allCards')?.addEventListener('click', async (e) => {
+  if (!window.JSZip) return toast('ثانية وجرّب تاني', true);
+  const btn = e.currentTarget; btn.disabled = true; const zip = new JSZip(); const gs = guestRows();
+  for (const [i, g] of gs.entries()) { btn.lastChild.textContent = ` ${i + 1}/${gs.length}`; zip.file(`${String(i + 1).padStart(3, '0')}-${g.name}.png`, await makeCard(g.name)); }
+  btn.lastChild.textContent = ' كل الكروت ZIP'; btn.disabled = false;
+  download(await zip.generateAsync({ type: 'blob' }), 'invitation-cards.zip');
+});
 $('#inviteList').addEventListener('click', (e) => {
   const b = e.target.closest('[data-url]'); if (b) navigator.clipboard?.writeText(b.dataset.url).then(() => toast('اتنسخ ✓'));
 });

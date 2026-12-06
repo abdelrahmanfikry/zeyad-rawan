@@ -17,7 +17,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="site.css?v=8">
+  <link rel="stylesheet" href="site.css?v=9">
 </head>
 <body class="locked">
   <!-- ================= INTRO (ظرف الدعوة) ================= -->
@@ -124,6 +124,17 @@
       <p class="pov-label">POV</p>
       <blockquote class="pov-quote" data-bind="pov"></blockquote>
       <p class="pov-sign">— <span data-bind="brideName">روان</span></p>
+    </div>
+  </section>
+
+  <!-- ================= LOVE STORY ================= -->
+  <section id="lovestory" class="section" hidden>
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Our Story">
+        <p class="kicker" data-i18n="ls_kicker">من أول لحظة</p>
+        <h2 data-i18n="ls_title">حكاية حبنا</h2>
+      </header>
+      <ol class="love-line" id="loveLine"></ol>
     </div>
   </section>
 
@@ -240,6 +251,18 @@
     </div>
   </section>
 
+  <!-- ================= LIVE ================= -->
+  <section id="live" class="section section-dark" hidden>
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Live">
+        <p class="kicker"><span class="live-dot"></span> <span data-i18n="live_kicker">مباشر</span></p>
+        <h2 data-i18n="live_title">تابعونا مباشرة</h2>
+        <p class="lead" data-i18n="live_lead">لو مش قادر تحضر، احضر معانا من أي مكان</p>
+      </header>
+      <div class="live-frame reveal" id="liveFrame"></div>
+    </div>
+  </section>
+
   <!-- ================= MESSAGES ================= -->
   <section id="messages" class="section">
     <div class="container">
@@ -253,6 +276,7 @@
         <div class="tabs" role="tablist">
           <button class="tab active" data-mode="text"><i class="fa-solid fa-pen-nib"></i> <span data-i18n="write">كتابة</span></button>
           <button class="tab" data-mode="drawing"><i class="fa-solid fa-signature"></i> <span data-i18n="draw">بخط اليد</span></button>
+          <button class="tab" data-mode="voice" id="voiceTab"><i class="fa-solid fa-microphone"></i> <span data-i18n="voice">صوتية</span></button>
         </div>
 
         <div class="mode mode-text active">
@@ -274,6 +298,15 @@
           </div>
         </div>
 
+        <div class="mode mode-voice">
+          <div class="rec">
+            <button type="button" class="rec-btn" id="recBtn" aria-label="Record"><i class="fa-solid fa-microphone"></i></button>
+            <div class="rec-info"><b id="recTime">0:00</b> / 0:30<p class="muted" id="recHint" data-i18n="rec_hint">اضغط وسجّل تهنئتك بصوتك (لحد 30 ثانية)</p></div>
+            <audio id="recPreview" controls hidden></audio>
+            <button type="button" class="icon-btn" id="recReset" hidden title="Reset"><i class="fa-solid fa-rotate-left"></i></button>
+          </div>
+        </div>
+
         <div class="field-row">
           <label class="field"><span data-i18n="name">الاسم</span><input id="msgName" maxlength="40"></label>
           <label class="field"><span data-i18n="relation">صلة القرابة (اختياري)</span><input id="msgRelation" maxlength="60"></label>
@@ -288,6 +321,7 @@
           <button class="chip active" data-f="all" data-i18n="all">الكل</button>
           <button class="chip" data-f="text" data-i18n="texts">مكتوبة</button>
           <button class="chip" data-f="drawing" data-i18n="drawings">بخط اليد</button>
+          <button class="chip" data-f="voice" data-i18n="voices">صوتية</button>
         </div>
       </div>
       <div class="wall" id="wall"></div>
@@ -327,6 +361,39 @@
       <div class="gallery" id="gallery"></div>
       <div class="empty" id="galleryEmpty" hidden><i class="fa-regular fa-images"></i><p data-i18n="no_photos">لا توجد صور بعد — كن أول من يشارك!</p></div>
       <div class="more-wrap"><button class="btn btn-ghost-dark" id="galleryMore" hidden data-i18n="more">عرض المزيد</button></div>
+    </div>
+  </section>
+
+  <!-- ================= PHOTO FRAME ================= -->
+  <section id="frame" class="section">
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="Say Cheese">
+        <p class="kicker" data-i18n="fr_kicker">صورة للذكرى</p>
+        <h2 data-i18n="fr_title">صورتك بإطار الحفل</h2>
+        <p class="lead" data-i18n="fr_lead">صوّر سيلفي أو اختار صورة، وهنحطلك عليها إطار الحفل تشاركه ستوري</p>
+      </header>
+      <div class="frame-box reveal">
+        <div class="frame-stage"><canvas id="frameCanvas" width="1080" height="1350"></canvas>
+          <label class="frame-pick" id="framePick"><i class="fa-solid fa-camera"></i><b data-i18n="fr_pick">اختار صورة أو صوّر</b><input type="file" id="frameFile" accept="image/*" capture="user" hidden></label>
+        </div>
+        <div class="frame-actions" id="frameActions" hidden>
+          <button class="btn btn-gold" id="frameShare"><i class="fa-solid fa-share-nodes"></i> <span data-i18n="fr_share">مشاركة / تحميل</span></button>
+          <button class="btn btn-ghost-dark" id="frameUpload"><i class="fa-solid fa-cloud-arrow-up"></i> <span data-i18n="fr_upload">ضيفها للمعرض</span></button>
+          <button class="btn btn-ghost-dark" id="frameAgain"><i class="fa-solid fa-rotate"></i> <span data-i18n="fr_again">صورة تانية</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section id="quiz" class="section section-soft" hidden>
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="Quiz">
+        <p class="kicker" data-i18n="qz_kicker">اختبر نفسك</p>
+        <h2 data-i18n="qz_title">قد إيه تعرف العروسين؟</h2>
+      </header>
+      <div class="quiz-box reveal" id="quizBox"></div>
+      <div class="leader" id="leader" hidden><h3 data-i18n="qz_leader">لوحة الأوائل</h3><ol id="leaderList"></ol></div>
     </div>
   </section>
 
@@ -388,6 +455,6 @@
   </svg>
 
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script type="module" src="site.js?v=8"></script>
+  <script type="module" src="site.js?v=9"></script>
 </body>
 </html>

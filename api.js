@@ -2,7 +2,7 @@
 //  طبقة البيانات: Firebase (لو متظبط) أو وضع تجريبي على الجهاز
 //  الموقع ولوحة التحكم بيكلموا الملف ده بس — مفيش Firebase مباشر في أي مكان تاني
 // ============================================================
-import { FIREBASE_CONFIG, USE_FIREBASE_STORAGE, DEFAULT_SETTINGS } from './config.js?v=8';
+import { FIREBASE_CONFIG, USE_FIREBASE_STORAGE, DEFAULT_SETTINGS } from './config.js?v=9';
 
 const configured = (c) =>
   !!(c && c.apiKey && c.projectId && !/your-|YOUR_/i.test(c.apiKey + c.projectId));
@@ -53,6 +53,9 @@ export function dataURLtoBlob(dataURL) {
 }
 
 const byNewest = (a, b) => (b.createdAt || 0) - (a.createdAt || 0);
+// مفتاح ثابت لاسم الضيف (علشان نعدّ مرات فتح الدعوة)
+export const normName = (x) => String(x || '').trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\u064B-\u0652\u0640]/g, '').replace(/\s+/g, ' ');
+export const slugKey = (name) => 'g_' + [...normName(name)].map((c) => c.codePointAt(0).toString(36)).join('-').slice(0, 400);
 
 // ============================================================
 //  الوضع التجريبي (localStorage) — علشان تجرّب من غير Firebase
@@ -117,6 +120,15 @@ function demoBackend() {
     updatePhoto: async (id, p) => patch('photos', id, p),
     deletePhoto: async (p) => { localStorage.removeItem(K + 'photoFiles_' + p.id); remove('photos', p.id); },
 
+    addQuiz: async (q) => write('quiz', [...list('quiz'), { ...q, id: newId(), createdAt: Date.now() }]),
+    watchQuiz: (cb) => watch('quiz', () => cb(list('quiz').sort((a, b) => b.score / b.total - a.score / a.total || a.createdAt - b.createdAt))),
+    deleteQuiz: async (id) => remove('quiz', id),
+    trackOpen: async (name) => {
+      const key = slugKey(name); const all = read('opens', {});
+      all[key] = all[key] ? { ...all[key], count: all[key].count + 1, last: Date.now() } : { name, count: 1, first: Date.now(), last: Date.now() };
+      write('opens', all);
+    },
+    watchOpens: (cb) => watch('opens', () => cb(Object.entries(read('opens', {})).map(([id, v]) => ({ id, ...v })))),
     addRsvp: async (r) => {
       if (!settings().rsvpOpen) throw new Error('closed');
       write('rsvps', [...list('rsvps'), { ...r, id: newId(), createdAt: Date.now() }]);
@@ -178,7 +190,7 @@ async function firebaseBackend() {
     deleteCouple: (id) => deleteDoc(doc(db, 'couple', id)),
 
     addMessage: (m) => setDoc(doc(collection(db, 'messages')), {
-      name: m.name, relation: m.relation || '', type: m.type, text: m.text || '', drawing: m.drawing || '',
+      name: m.name, relation: m.relation || '', type: m.type, text: m.text || '', drawing: m.drawing || '', audio: m.audio || '',
       likes: 0, approved: settings.moderation !== true, createdAt: serverTimestamp()
     }),
     watchMessages: (admin, cb) => live(pub('messages', admin), cb),
@@ -226,6 +238,15 @@ async function firebaseBackend() {
       await b.commit();
     },
 
+    addQuiz: (q) => setDoc(doc(collection(db, 'quiz')), { name: q.name, score: q.score | 0, total: q.total | 0, createdAt: serverTimestamp() }),
+    watchQuiz: (cb) => onSnapshot(collection(db, 'quiz'), (snap) => cb(rows(snap).sort((a, b) => b.score / b.total - a.score / a.total || a.createdAt - b.createdAt)), () => cb([])),
+    deleteQuiz: (id) => deleteDoc(doc(db, 'quiz', id)),
+    trackOpen: async (name) => {
+      const ref = doc(db, 'opens', slugKey(name));
+      try { await updateDoc(ref, { count: increment(1), last: serverTimestamp() }); }
+      catch { try { await setDoc(ref, { name: name.slice(0, 60), count: 1, first: serverTimestamp(), last: serverTimestamp() }); } catch (e) { console.warn(e); } }
+    },
+    watchOpens: (cb) => onSnapshot(collection(db, 'opens'), (snap) => cb(snap.docs.map((d) => { const x = d.data({ serverTimestamps: 'estimate' }); return { ...x, id: d.id, last: ms(x.last), first: ms(x.first) }; })), () => cb([])),
     addRsvp: (r) => setDoc(doc(collection(db, 'rsvps')), {
       name: r.name, phone: r.phone || '', attending: !!r.attending, guests: r.guests | 0,
       note: r.note || '', createdAt: serverTimestamp()

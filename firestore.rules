@@ -36,13 +36,15 @@ service cloud.firestore {
     match /messages/{id} {
       allow read: if resource.data.approved == true || isAdmin();
       allow create: if cfg('messagesOpen', true) == true
-        && request.resource.data.keys().hasOnly(['name', 'relation', 'type', 'text', 'drawing', 'likes', 'approved', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'relation', 'type', 'text', 'drawing', 'audio', 'likes', 'approved', 'createdAt'])
         && str(request.resource.data.name, 1, 40)
         && str(request.resource.data.relation, 0, 60)
         && str(request.resource.data.text, 0, 600)
         && str(request.resource.data.drawing, 0, 400000)
+        && (!('audio' in request.resource.data) || str(request.resource.data.audio, 0, 700000))
         && ((request.resource.data.type == 'text' && request.resource.data.text.size() > 0)
-            || (request.resource.data.type == 'drawing' && request.resource.data.drawing.size() > 100))
+            || (request.resource.data.type == 'drawing' && request.resource.data.drawing.size() > 100)
+            || (request.resource.data.type == 'voice' && request.resource.data.audio.size() > 1000))
         && request.resource.data.likes == 0
         && okApproval() && stamped();
       // الضيف يقدر يزوّد/ينقّص اللايك بواحد بس
@@ -74,6 +76,28 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['data'])
         && str(request.resource.data.data, 100, 1000000);
       allow delete: if isAdmin();
+    }
+
+    // نتايج الكويز (لوحة الأوائل)
+    match /quiz/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['name', 'score', 'total', 'createdAt'])
+        && str(request.resource.data.name, 1, 40)
+        && request.resource.data.score is int && request.resource.data.total is int
+        && request.resource.data.total > 0 && request.resource.data.total <= 30
+        && request.resource.data.score >= 0 && request.resource.data.score <= request.resource.data.total
+        && stamped();
+      allow delete: if isAdmin();
+    }
+
+    // مين فتح لينك الدعوة الشخصي
+    match /opens/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['name', 'count', 'first', 'last'])
+        && str(request.resource.data.name, 1, 60) && request.resource.data.count == 1
+        && request.resource.data.first == request.time && request.resource.data.last == request.time;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'last'])
+        && request.resource.data.count == resource.data.count + 1 && request.resource.data.last == request.time;
     }
 
     match /rsvps/{id} {

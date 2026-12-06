@@ -1,4 +1,4 @@
-import { api, DEMO, OFFLINE } from './api.js?v=8';
+import { api, DEMO, OFFLINE, normName as nn } from './api.js?v=9';
 
 // ============================================================
 //  الترجمة (عربي / إنجليزي)
@@ -32,6 +32,10 @@ const T = {
     prog_kicker: 'ليلتنا', prog_title: 'برنامج الحفل',
     couple_kicker: 'لحظاتنا', couple_title: 'حكايتنا بالصور', faq_kicker: 'قبل ما تسأل', faq_title: 'أسئلة شائعة',
     err_phone: 'من فضلك اكتب رقم الموبايل', deadline: 'آخر موعد لتأكيد الحضور: {d}',
+    ls_kicker: 'من أول لحظة', ls_title: 'حكاية حبنا', live_kicker: 'مباشر', live_title: 'تابعونا مباشرة', live_lead: 'لو مش قادر تحضر، احضر معانا من أي مكان', live_open: 'افتح البث',
+    fr_kicker: 'صورة للذكرى', fr_title: 'صورتك بإطار الحفل', fr_lead: 'صوّر سيلفي أو اختار صورة، وهنحطلك عليها إطار الحفل تشاركه ستوري', fr_pick: 'اختار صورة أو صوّر', fr_share: 'مشاركة / تحميل', fr_upload: 'ضيفها للمعرض', fr_again: 'صورة تانية', fr_added: 'اتضافت للمعرض 🤍',
+    qz_kicker: 'اختبر نفسك', qz_title: 'قد إيه تعرف العروسين؟', qz_leader: 'لوحة الأوائل', qz_start: 'ابدأ', qz_name: 'اسمك', qz_res: 'نتيجتك', qz_again: 'العب تاني', qz_msg_hi: 'انت من المقرّبين أوي 😍', qz_msg_mid: 'مش بطّال خالص 👏', qz_msg_lo: 'محتاج تقرّب منهم أكتر 😄',
+    voice: 'صوتية', voices: 'صوتية', rec_hint: 'اضغط وسجّل تهنئتك بصوتك (لحد 30 ثانية)', rec_on: 'بيسجّل… اضغط تاني للإيقاف', rec_done: 'اسمع تسجيلك وابعته', err_voice: 'سجّل تهنئتك الأول', err_mic: 'مش قادرين نوصل للمايك — اسمح بالإذن', voice_msg: 'تهنئة صوتية',
     until_engagement: 'باقي على الخطوبة', until_wedding: 'باقي على الفرح 💍', since_engagement: 'مرّ على خطوبتنا', since_wedding: 'مرّ على جوازنا 🤍',
     nav_seating: 'ترابيزتك', seat_kicker: 'مكانك محجوز', seat_title: 'ابحث عن ترابيزتك', seat_ph: 'اكتب اسمك…', seat_none: 'مش لاقيين الاسم ده — اسأل فريق الاستقبال 🤍', seat_table: 'ترابيزة'
   },
@@ -63,6 +67,10 @@ const T = {
     prog_kicker: 'Our night', prog_title: 'The Programme',
     couple_kicker: 'Our moments', couple_title: 'Our Story in Photos', faq_kicker: 'Good to know', faq_title: 'FAQ',
     err_phone: 'Please enter your phone number', deadline: 'Kindly reply by {d}',
+    ls_kicker: 'From the very first moment', ls_title: 'Our Love Story', live_kicker: 'Live', live_title: 'Watch Us Live', live_lead: "Can't make it? Join us from anywhere", live_open: 'Open the stream',
+    fr_kicker: 'A keepsake', fr_title: 'Your Photo, Our Frame', fr_lead: 'Take a selfie or pick a photo and get it framed for your story', fr_pick: 'Choose or take a photo', fr_share: 'Share / Download', fr_upload: 'Add to gallery', fr_again: 'Another photo', fr_added: 'Added to the gallery 🤍',
+    qz_kicker: 'Test yourself', qz_title: 'How Well Do You Know Us?', qz_leader: 'Leaderboard', qz_start: 'Start', qz_name: 'Your name', qz_res: 'Your score', qz_again: 'Play again', qz_msg_hi: "You're family 😍", qz_msg_mid: 'Not bad at all 👏', qz_msg_lo: 'Time to get closer 😄',
+    voice: 'Voice', voices: 'Voice', rec_hint: 'Tap and record your wishes (up to 30s)', rec_on: 'Recording… tap again to stop', rec_done: 'Listen and send', err_voice: 'Record your wishes first', err_mic: "Couldn't access the microphone", voice_msg: 'Voice wishes',
     until_engagement: 'Counting down to our engagement', until_wedding: 'Counting down to our wedding 💍', since_engagement: 'Engaged for', since_wedding: 'Married for 🤍',
     nav_seating: 'Your table', seat_kicker: 'A seat saved for you', seat_title: 'Find Your Table', seat_ph: 'Type your name…', seat_none: "We couldn't find that name — please ask our hosts 🤍", seat_table: 'Table'
   }
@@ -144,12 +152,12 @@ function applyTheme() {
 const NAV_FOR = { event: 'event', rsvp: 'rsvp', messages: 'messages', photos: 'photos' };
 function applySections() {
   const footer = $('.footer');
-  let order = [...(S.sectionOrder || []), 'story', 'couple', 'event', 'program', 'rsvp', 'seating', 'messages', 'photos', 'faq']
+  let order = [...(S.sectionOrder || []), 'story', 'lovestory', 'couple', 'event', 'program', 'rsvp', 'seating', 'live', 'messages', 'photos', 'frame', 'quiz', 'faq']
     .filter((v, i, a) => a.indexOf(v) === i);
   const hidden = new Set(S.sectionHidden || []);
   // وضع يوم الحفل: الصور والتهاني والترابيزة فوق، والحضور بيختفي
   if (isEventDay()) {
-    order = ['photos', 'seating', 'messages', ...order.filter((x) => !['photos', 'seating', 'messages'].includes(x))];
+    order = ['live', 'photos', 'frame', 'seating', 'messages', ...order.filter((x) => !['live', 'photos', 'frame', 'seating', 'messages'].includes(x))];
     hidden.add('rsvp');
   }
   document.body.classList.toggle('event-day', isEventDay());
@@ -197,6 +205,10 @@ function render() {
   applySections();
   renderExtras();
   renderSeating();
+  renderLoveStory();
+  renderLive();
+  renderQuiz();
+  drawFrame();
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   $('#langBtn').textContent = lang === 'ar' ? 'EN' : 'ع';
@@ -232,7 +244,7 @@ function render() {
   $('#dressCard').hidden = !values.dressCode;
   renderProgram();
   if (GUEST) {
-    $('#introTo').textContent = t('dear', { name: GUEST }); $('#introTo').hidden = false;
+    const it = $('#introTo'); if (it) { it.textContent = t('dear', { name: GUEST }); it.hidden = false; }
     $('#heroTo').textContent = t('dear_hero', { name: GUEST }); $('#heroTo').hidden = false;
   }
   document.title = `${g} & ${b} · Engagement`;
@@ -497,11 +509,12 @@ $('#msgSend').addEventListener('click', async () => {
   const text = $('#msgText').value.trim();
   if (mode === 'text' && !text) return toast(t('err_msg'), true);
   if (mode === 'drawing' && !strokes.length) return toast(t('err_draw'), true);
+  if (mode === 'voice' && !recData) return toast(t('err_voice'), true);
   const btn = $('#msgSend'); btn.disabled = true;
   try {
-    await api.addMessage({ name, relation: $('#msgRelation').value.trim(), type: mode, text: mode === 'text' ? text : '', drawing: mode === 'drawing' ? padImage() : '' });
+    await api.addMessage({ name, relation: $('#msgRelation').value.trim(), type: mode, text: mode === 'text' ? text : '', drawing: mode === 'drawing' ? padImage() : '', audio: mode === 'voice' ? recData : '' });
     localStorage.setItem('zr_name', name);
-    $('#msgText').value = ''; $('#msgCount').textContent = '0'; strokes = []; redraw();
+    $('#msgText').value = ''; $('#msgCount').textContent = '0'; strokes = []; redraw(); resetRec();
     toast(S.moderation ? t('msg_pending') : t('msg_sent'));
     if (!S.moderation) $('#wall').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (err) { console.error(err); toast(errMsg(err), true); }
@@ -533,6 +546,11 @@ function renderWall() {
     el.className = 'note';
     if (m.type === 'drawing') {
       const img = new Image(); img.loading = 'lazy'; img.alt = m.name; img.src = m.drawing; el.append(img);
+    } else if (m.type === 'voice') {
+      const b = document.createElement('div'); b.className = 'voice-badge'; b.innerHTML = '<i class="fa-solid fa-microphone-lines"></i> <span></span>';
+      b.querySelector('span').textContent = t('voice_msg');
+      const au = document.createElement('audio'); au.controls = true; au.preload = 'none'; au.src = m.audio;
+      el.append(b, au);
     } else {
       const p = document.createElement('p'); p.className = 'note-text'; p.textContent = m.text; el.append(p);
     }
@@ -736,6 +754,193 @@ new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; updSticky(); }
 new IntersectionObserver(([e]) => { atRsvp = e.isIntersecting; updSticky(); }, { threshold: .05 }).observe(rsvpEl);
 
 // ============================================================
+//  التهنئة الصوتية (لحد 30 ثانية)
+// ============================================================
+let recorder = null, recData = '', recTimer = null, recStart = 0;
+if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) $('#voiceTab').hidden = true;
+function resetRec() {
+  recData = ''; $('#recPreview').hidden = true; $('#recPreview').removeAttribute('src'); $('#recReset').hidden = true;
+  $('#recTime').textContent = '0:00'; $('#recHint').textContent = t('rec_hint');
+}
+$('#recReset').addEventListener('click', resetRec);
+$('#recBtn').addEventListener('click', async () => {
+  if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find((m) => MediaRecorder.isTypeSupported?.(m)) || '';
+    recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 32000 });
+    const chunks = [];
+    recorder.ondataavailable = (e) => chunks.push(e.data);
+    recorder.onstop = () => {
+      stream.getTracks().forEach((tr) => tr.stop()); clearInterval(recTimer); $('#recBtn').classList.remove('on');
+      const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+      const fr = new FileReader();
+      fr.onload = () => { recData = fr.result; $('#recPreview').src = recData; $('#recPreview').hidden = false; $('#recReset').hidden = false; $('#recHint').textContent = t('rec_done'); };
+      fr.readAsDataURL(blob);
+    };
+    recorder.start(); recStart = Date.now(); $('#recBtn').classList.add('on'); $('#recHint').textContent = t('rec_on');
+    recTimer = setInterval(() => {
+      const sec = Math.floor((Date.now() - recStart) / 1000);
+      $('#recTime').textContent = `0:${String(sec).padStart(2, '0')}`;
+      if (sec >= 30) recorder.stop();
+    }, 250);
+  } catch (e) { console.warn(e); toast(t('err_mic'), true); }
+});
+
+// ============================================================
+//  قصة الحب
+// ============================================================
+function renderLoveStory() {
+  const items = (L('loveStory') || '').split('\n').map((l) => l.split('|').map((x) => x.trim())).filter((l) => l[0] && l[1]);
+  $('#lovestory').hidden = !items.length;
+  $('#loveLine').replaceChildren(...items.map(([date, title, text], i) => {
+    const li = document.createElement('li'); li.className = 'reveal in'; li.style.transitionDelay = `${i * 120}ms`;
+    const d = document.createElement('span'); d.className = 'ls-date'; d.textContent = date;
+    const h = document.createElement('h3'); h.textContent = title;
+    li.append(d, h);
+    if (text) { const p = document.createElement('p'); p.textContent = text; li.append(p); }
+    return li;
+  }));
+}
+
+// ============================================================
+//  البث المباشر
+// ============================================================
+function renderLive() {
+  const url = (S.liveUrl || '').trim();
+  $('#live').hidden = !url;
+  if (!url) return;
+  const box = $('#liveFrame');
+  if (box.dataset.url === url) return;
+  box.dataset.url = url;
+  const yt = url.match(/(?:youtu\.be\/|v=|\/live\/|\/embed\/)([\w-]{11})/);
+  if (yt) {
+    box.innerHTML = `<iframe src="https://www.youtube.com/embed/${yt[1]}?rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Live"></iframe>`;
+  } else {
+    const a = Object.assign(document.createElement('a'), { className: 'btn btn-gold', href: url, target: '_blank', rel: 'noopener' });
+    a.innerHTML = '<i class="fa-solid fa-circle-play"></i> <span></span>'; a.querySelector('span').textContent = t('live_open');
+    box.replaceChildren(a);
+  }
+}
+
+// ============================================================
+//  إطار الصور (سيلفي بإطار الحفل)
+// ============================================================
+const fc = $('#frameCanvas'), fctx = fc.getContext('2d');
+let frameImg = null;
+async function drawFrame() {
+  if (!S.groomEn) return;
+  const W = fc.width, H = fc.height;
+  const cs = getComputedStyle(document.documentElement);
+  const gold = cs.getPropertyValue('--gold').trim() || '#c9a86a', ink = cs.getPropertyValue('--ink').trim() || '#1c1814';
+  fctx.fillStyle = ink; fctx.fillRect(0, 0, W, H);
+  if (frameImg) {
+    const s = Math.max(W / frameImg.width, H / frameImg.height);
+    const w = frameImg.width * s, h = frameImg.height * s;
+    fctx.drawImage(frameImg, (W - w) / 2, (H - h) / 2, w, h);
+  }
+  const g = fctx.createLinearGradient(0, H * 0.55, 0, H);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(10,8,6,.85)');
+  fctx.fillStyle = g; fctx.fillRect(0, H * 0.55, W, H * 0.45);
+  fctx.strokeStyle = gold; fctx.lineWidth = 3;
+  fctx.strokeRect(36, 36, W - 72, H - 72);
+  fctx.lineWidth = 1.2; fctx.strokeRect(50, 50, W - 100, H - 100);
+  try { await document.fonts.load('110px "Pinyon Script"'); } catch {}
+  fctx.textAlign = 'center'; fctx.fillStyle = '#fff';
+  fctx.font = '110px "Pinyon Script", "Cormorant Garamond", serif';
+  fctx.fillText(`${S.groomEn} & ${S.brideEn}`, W / 2, H - 200);
+  fctx.fillStyle = gold; fctx.font = '500 34px "Cormorant Garamond", serif';
+  const ev = eventTime();
+  const sub = (S.frameTextAr || '').trim() || [ev ? new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day: '2-digit', month: 'long', year: 'numeric' }).format(ev).toUpperCase() : '', S.hashtag].filter(Boolean).join('  ·  ');
+  fctx.fillText(sub, W / 2, H - 120);
+}
+drawFrame();
+$('#frameFile').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image(); img.onload = async () => { frameImg = img; await drawFrame(); $('#framePick').hidden = true; $('#frameActions').hidden = false; };
+  img.src = URL.createObjectURL(f); e.target.value = '';
+});
+$('#frameAgain').addEventListener('click', () => $('#frameFile').click());
+const frameBlob = () => new Promise((r) => fc.toBlob(r, 'image/jpeg', 0.9));
+$('#frameShare').addEventListener('click', async () => {
+  const blob = await frameBlob();
+  const file = new File([blob], `${S.groomEn}-${S.brideEn}.jpg`, { type: 'image/jpeg' });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: document.title }); return; } catch {} }
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: file.name }); a.click();
+});
+$('#frameUpload').addEventListener('click', async (e) => {
+  const btn = e.currentTarget; btn.disabled = true;
+  try {
+    const blob = await frameBlob();
+    await api.addPhoto(new File([blob], 'frame.jpg', { type: 'image/jpeg' }), { name: localStorage.getItem('zr_name') || GUEST || '' });
+    toast(S.moderation ? t('up_pending', { n: 1 }) : t('fr_added'));
+  } catch (err) { console.error(err); toast(errMsg(err), true); }
+  btn.disabled = false;
+});
+
+// ============================================================
+//  الكويز + لوحة الأوائل
+// ============================================================
+let quizQs = [], qi = 0, qScore = 0, qName = '', qState = 'start', leaders = [];
+const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+function renderQuiz() {
+  const qs = (L('quiz') || '').split('\n').map((l) => l.split('|').map((x) => x.trim())).filter((l) => l[0] && l[1] && l[2]);
+  $('#quiz').hidden = !qs.length;
+  if (qState === 'start' || JSON.stringify(qs) !== JSON.stringify(quizQs.map((q) => q.raw))) {
+    if (qState !== 'play') { quizQs = qs.map((raw) => ({ raw, q: raw[0], ok: raw[1], opts: shuffle(raw.slice(1)) })); }
+  }
+  drawQuiz();
+}
+function drawQuiz() {
+  const box = $('#quizBox');
+  if (qState === 'start') {
+    box.innerHTML = `<div class="qz-start"><p class="qz-q"></p><input id="qzName" maxlength="40"><button class="btn btn-gold" id="qzGo"></button></div>`;
+    box.querySelector('.qz-q').textContent = `${quizQs.length} ${lang === 'ar' ? 'أسئلة' : 'questions'} 💍`;
+    const inp = box.querySelector('#qzName'); inp.placeholder = t('qz_name'); inp.value = localStorage.getItem('zr_name') || GUEST || '';
+    box.querySelector('#qzGo').textContent = t('qz_start');
+    box.querySelector('#qzGo').onclick = () => {
+      qName = inp.value.trim(); if (!qName) { inp.focus(); return toast(t('err_name'), true); }
+      localStorage.setItem('zr_name', qName); qState = 'play'; qi = 0; qScore = 0;
+      quizQs = quizQs.map((q) => ({ ...q, opts: shuffle(q.raw.slice(1)) })); drawQuiz();
+    };
+  } else if (qState === 'play') {
+    const q = quizQs[qi];
+    box.innerHTML = `<div class="qz-progress"><i style="width:${(qi / quizQs.length) * 100}%"></i></div><p class="qz-q"></p><div class="qz-opts"></div>`;
+    box.querySelector('.qz-q').textContent = q.q;
+    const opts = box.querySelector('.qz-opts');
+    q.opts.forEach((o) => {
+      const b = document.createElement('button'); b.textContent = o;
+      b.onclick = () => {
+        opts.querySelectorAll('button').forEach((x) => { x.disabled = true; if (x.textContent === q.ok) x.classList.add('ok'); });
+        if (o === q.ok) qScore++; else b.classList.add('bad');
+        setTimeout(async () => {
+          qi++;
+          if (qi >= quizQs.length) {
+            qState = 'done'; drawQuiz();
+            try { await api.addQuiz({ name: qName, score: qScore, total: quizQs.length }); } catch (e) { console.warn(e); }
+          } else drawQuiz();
+        }, 900);
+      };
+      opts.append(b);
+    });
+  } else {
+    const r = qScore / quizQs.length;
+    box.innerHTML = `<p class="muted"></p><p class="qz-score">${qScore}/${quizQs.length}</p><p class="qz-q" style="margin:10px 0 18px"></p><button class="btn btn-ghost-dark" id="qzAgain"></button>`;
+    box.querySelector('.muted').textContent = t('qz_res');
+    box.querySelector('.qz-q').textContent = t(r >= 0.8 ? 'qz_msg_hi' : r >= 0.5 ? 'qz_msg_mid' : 'qz_msg_lo');
+    box.querySelector('#qzAgain').textContent = t('qz_again');
+    box.querySelector('#qzAgain').onclick = () => { qState = 'start'; drawQuiz(); };
+  }
+}
+function renderLeaders() {
+  $('#leader').hidden = !leaders.length;
+  $('#leaderList').replaceChildren(...leaders.slice(0, 10).map((l) => {
+    const li = document.createElement('li'); const n = document.createElement('span'); n.textContent = l.name;
+    const sc = document.createElement('b'); sc.textContent = `${l.score}/${l.total}`; li.append(n, sc); return li;
+  }));
+}
+
+// ============================================================
 //  سكرول ناعم + شريط التقدّم + بارالاكس
 // ============================================================
 let lenis = null;
@@ -778,6 +983,8 @@ if (DEMO) $('#demoBanner').hidden = false;
 if (OFFLINE) { $('#demoBanner').hidden = false; $('#demoBanner').lastElementChild.textContent = lang === 'ar' ? 'تعذّر الاتصال بالسيرفر — جرّب تحدّث الصفحة' : 'Could not reach the server — try refreshing'; }
 api.watchSettings((s) => { S = s; render(); decideIntro(); updSticky(); });
 api.watchCouple((list) => { couple = list; renderCouple(); });
+api.watchQuiz((list) => { leaders = list; renderLeaders(); });
+if (GUEST && !sessionStorage.getItem('zr_tracked')) { sessionStorage.setItem('zr_tracked', '1'); api.trackOpen(GUEST).catch(() => {}); }
 api.watchMedia((m) => {
   const bg = $('#heroBg');
   if (m.hero) { bg.style.backgroundImage = `url("${m.hero}")`; bg.classList.add('on'); }
