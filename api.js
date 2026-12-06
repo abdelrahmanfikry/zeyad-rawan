@@ -2,7 +2,7 @@
 //  طبقة البيانات: Firebase (لو متظبط) أو وضع تجريبي على الجهاز
 //  الموقع ولوحة التحكم بيكلموا الملف ده بس — مفيش Firebase مباشر في أي مكان تاني
 // ============================================================
-import { FIREBASE_CONFIG, USE_FIREBASE_STORAGE, DEFAULT_SETTINGS } from './config.js?v=9';
+import { FIREBASE_CONFIG, USE_FIREBASE_STORAGE, DEFAULT_SETTINGS } from './config.js?v=10';
 
 const configured = (c) =>
   !!(c && c.apiKey && c.projectId && !/your-|YOUR_/i.test(c.apiKey + c.projectId));

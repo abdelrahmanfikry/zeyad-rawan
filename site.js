@@ -1,4 +1,4 @@
-import { api, DEMO, OFFLINE, normName as nn } from './api.js?v=9';
+import { api, DEMO, OFFLINE, normName as nn } from './api.js?v=10';
 
 // ============================================================
 //  الترجمة (عربي / إنجليزي)
@@ -129,7 +129,7 @@ const THEMES = {
 };
 const hexRgb = (h) => { const n = parseInt((h || '#000').replace('#', '').padEnd(6, '0'), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const shade = (h, f) => '#' + hexRgb(h).map((c) => Math.round(Math.max(0, Math.min(255, c * f))).toString(16).padStart(2, '0')).join('');
-const loadedFonts = new Set(['Aref Ruqaa']);
+const loadedFonts = new Set(['Aref Ruqaa', 'Amiri']);
 function applyTheme() {
   const [g, ink, ivory] = S.theme === 'custom' ? [S.colorGold, S.colorInk, S.colorIvory] : (THEMES[S.theme] || THEMES.champagne);
   const r = document.documentElement.style;
@@ -137,7 +137,7 @@ function applyTheme() {
   r.setProperty('--ink', ink); r.setProperty('--ink-2', shade(ink, 1.3)); r.setProperty('--ivory', ivory);
   r.setProperty('--paper', shade(ivory, 1.02)); r.setProperty('--blush', shade(ivory, .93));
   document.querySelector('meta[name=theme-color]').content = ink;
-  const f = S.fontAr || 'Aref Ruqaa';
+  const f = S.fontAr || 'Amiri';
   if (!loadedFonts.has(f)) {
     loadedFonts.add(f);
     document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${encodeURIComponent(f)}:wght@400;700&display=swap` }));
@@ -160,6 +160,7 @@ function applySections() {
     order = ['live', 'photos', 'frame', 'seating', 'messages', ...order.filter((x) => !['live', 'photos', 'frame', 'seating', 'messages'].includes(x))];
     hidden.add('rsvp');
   }
+  if (isAfterEvent()) hidden.add('rsvp');
   document.body.classList.toggle('event-day', isEventDay());
   order.forEach((id) => { const el = document.getElementById(id); if (el) footer.before(el); });
   order.forEach((id) => {
@@ -170,9 +171,16 @@ function applySections() {
   $$('section[id]').forEach((sec) => { sec.style.display = sec.classList.contains('admin-off') ? 'none' : ''; });
 }
 
+// يوم الحفل = من قبله بساعتين لحد 18 ساعة بعده (للخطوبة أو للفرح)
 function isEventDay() {
-  const ev = eventTime();
-  return S.eventDayMode !== false && !!ev && Date.now() > ev - 2 * 3600e3;
+  if (S.eventDayMode === false) return false;
+  const now = Date.now();
+  return [eventTime(), S.weddingDate ? eventTime(S.weddingDate) : null].some((t) => t && now > t - 2 * 3600e3 && now < t + 18 * 3600e3);
+}
+// بعد الحفل ومفيش فرح جاي: تأكيد الحضور بيختفي
+function isAfterEvent() {
+  const now = Date.now(), ev = eventTime(), wd = S.weddingDate ? eventTime(S.weddingDate) : null;
+  return !!ev && now > ev + 18 * 3600e3 && !(wd && wd > now);
 }
 
 // ---------------- الترابيزات ----------------
@@ -539,6 +547,7 @@ function renderWall() {
   const list = messages.filter((m) => wallFilter === 'all' || m.type === wallFilter);
   $('#msgTotal').textContent = messages.length;
   $('#wallEmpty').hidden = list.length > 0;
+  $('#messages .wall-head').hidden = messages.length === 0;
   $('#wallMore').hidden = list.length <= wallLimit;
   const wall = $('#wall');
   wall.replaceChildren(...list.slice(0, wallLimit).map((m) => {
@@ -629,6 +638,7 @@ let lbItems = [];
 function renderGallery() {
   $('#phTotal').textContent = photos.length;
   $('#galleryEmpty').hidden = photos.length > 0;
+  $('#photos .wall-head').hidden = photos.length === 0;
   $('#galleryMore').hidden = photos.length <= galleryLimit;
   $('#gallery').replaceChildren(...photos.slice(0, galleryLimit).map((p, i) => {
     const fig = document.createElement('figure'); fig.className = 'tile';

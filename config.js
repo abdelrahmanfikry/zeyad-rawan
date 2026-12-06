@@ -52,7 +52,7 @@ export const DEFAULT_SETTINGS = {
   colorGold: "#c9a86a",
   colorInk: "#1c1814",
   colorIvory: "#f8f3eb",
-  fontAr: "Aref Ruqaa",
+  fontAr: "Amiri",
   introOn: true,
   sparklesOn: true,
   floralOn: true,

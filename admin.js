@@ -1,4 +1,4 @@
-import { api, DEMO, OFFLINE, makeImageVariants, normName, slugKey } from './api.js?v=9';
+import { api, DEMO, OFFLINE, makeImageVariants, normName, slugKey } from './api.js?v=10';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -294,7 +294,7 @@ const PANELS = [
   ]],
   ['design', 'المظهر', 'fa-solid fa-palette', [
     ['الألوان', [F('theme', 'الثيم', { type: 'select', options: [['champagne', 'شامبين ذهبي'], ['rose', 'روز'], ['emerald', 'زمردي'], ['navy', 'كحلي'], ['noir', 'أبيض وأسود'], ['custom', 'مخصص (من الألوان تحت)']] }),
-      F('fontAr', 'خط العناوين العربي', { type: 'select', options: [['Aref Ruqaa', 'رقعة (عارف رقعة)'], ['Amiri', 'نسخ (أميري)'], ['Reem Kufi', 'كوفي (ريم كوفي)'], ['El Messiri', 'المسيري'], ['Lateef', 'لطيف'], ['Marhey', 'مرحي (مرح)']] }),
+      F('fontAr', 'خط العناوين العربي', { type: 'select', options: [['Amiri', 'نسخ كلاسيكي (أميري) — موصى به'], ['Aref Ruqaa', 'رقعة (عارف رقعة)'], ['Reem Kufi', 'كوفي (ريم كوفي)'], ['El Messiri', 'المسيري'], ['Lateef', 'لطيف'], ['Marhey', 'مرحي (مرح)']] }),
       F('colorGold', 'اللون الأساسي (مخصص)', { type: 'color' }), F('colorInk', 'اللون الداكن (مخصص)', { type: 'color' }), F('colorIvory', 'لون الخلفية (مخصص)', { type: 'color' })]],
     ['المؤثرات', [F('introOn', 'ظرف الدعوة الافتتاحي', { type: 'switch', hint: 'الضيف يفتح الظرف بالختم قبل ما يشوف الموقع' }),
       F('sparklesOn', 'جزيئات ذهبية في الغلاف', { type: 'switch' }), F('floralOn', 'الزخارف النباتية', { type: 'switch' }), F('shimmerOn', 'لمعة الأسماء', { type: 'switch' })]],
