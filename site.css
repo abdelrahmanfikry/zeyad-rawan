@@ -558,3 +558,6 @@ body:not(.no-shimmer).ready .names-en .ch { text-shadow: 0 0 30px rgba(var(--gol
   .couple-strip figure:nth-child(even) { margin-top: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .names-en .ch { opacity: 1; transform: none; filter: none; } body::after { display: none; } }
+.cd-label { font-family: var(--f-en); font-style: italic; color: var(--gold); font-size: 1.15rem; margin: 26px 0 -14px; letter-spacing: .03em; }
+[lang="ar"] .cd-label { font-family: var(--f-ar); font-style: normal; font-size: 1.35rem; }
+body.event-day #countdown { display: flex; }

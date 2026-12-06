@@ -29,6 +29,7 @@ export const DEFAULT_SETTINGS = {
   povAr: "الخطوبة قرّبت… وأنا لسه مش عارفة أختار بين الفستانين 🤍",
   povEn: "The engagement is almost here… and I still can't choose between the two dresses 🤍",
   eventDate: "2025-11-07T19:00",
+  weddingDate: "",               // تاريخ الفرح (اختياري) — العدّاد بيتحوّل له بعد الخطوبة
   venueAr: "قاعة ديفا جاردن",
   venueEn: "Diva Garden Hall",
   addressAr: "طلخا، المنصورة، مصر",

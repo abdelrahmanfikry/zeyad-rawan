@@ -1,4 +1,4 @@
-import { api, DEMO, OFFLINE, makeImageVariants } from './api.js?v=7';
+import { api, DEMO, OFFLINE, makeImageVariants } from './api.js?v=8';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -283,7 +283,7 @@ const PANELS = [
     ['الأسماء', [F('groomAr', 'اسم العريس (عربي)'), F('brideAr', 'اسم العروسة (عربي)'), F('groomEn', 'اسم العريس (English)', { dir: 'ltr' }), F('brideEn', 'اسم العروسة (English)', { dir: 'ltr' })]],
     ['النصوص الرئيسية', [F('taglineAr', 'الجملة تحت الأسماء (عربي)'), F('taglineEn', 'Tagline (English)', { dir: 'ltr' }),
       F('povAr', 'جملة الـ POV (عربي)', { type: 'area' }), F('povEn', 'POV (English)', { type: 'area', dir: 'ltr' })]],
-    ['الموعد والمكان', [F('eventDate', 'تاريخ ووقت الحفل (بتوقيت القاهرة)', { type: 'datetime-local' }), F('mapQuery', 'البحث في الخريطة', { hint: 'اسم القاعة زي ما بيظهر في Google Maps' }),
+    ['الموعد والمكان', [F('eventDate', 'تاريخ ووقت الخطوبة (بتوقيت القاهرة)', { type: 'datetime-local' }), F('weddingDate', 'تاريخ ووقت الفرح (اختياري)', { type: 'datetime-local', hint: 'بعد الخطوبة العدّاد بيتحوّل لعدّاد الفرح، وبعد الفرح بيعد «مرّ على جوازنا»' }), F('mapQuery', 'البحث في الخريطة', { hint: 'اسم القاعة زي ما بيظهر في Google Maps' }),
       F('venueAr', 'اسم المكان (عربي)'), F('venueEn', 'Venue (English)', { dir: 'ltr' }), F('addressAr', 'العنوان (عربي)'), F('addressEn', 'Address (English)', { dir: 'ltr' }),
       F('dressCodeAr', 'الدريس كود (عربي) — اختياري'), F('dressCodeEn', 'Dress code (English)', { dir: 'ltr' })]],
     ['الروابط', [F('instagram', 'حساب إنستجرام (من غير @)', { dir: 'ltr' }), F('hashtag', 'الهاشتاج', { dir: 'ltr' }), F('siteUrl', 'رابط الموقع (للـ QR)', { dir: 'ltr', type: 'url' }),
@@ -329,6 +329,9 @@ const LABELS = [
   ['msg_kicker', 'فوق التهاني', 'اترك أثرًا', 'Leave a note'], ['msg_title', 'عنوان التهاني', 'دفتر التهاني', 'Guest Book'], ['msg_lead', 'وصف التهاني', 'اكتب تهنئتك، أو ارسمها بخط إيدك', 'Write your wishes, or draw them by hand'],
   ['ph_kicker', 'فوق الصور', 'من عدستكم', 'Through your lens'], ['ph_title', 'عنوان رفع الصور', 'شاركونا لحظاتكم', 'Share Your Moments'], ['gallery', 'عنوان المعرض', 'معرض الذكريات', 'Memories'],
   ['faq_kicker', 'فوق الأسئلة', 'قبل ما تسأل', 'Good to know'], ['faq_title', 'عنوان الأسئلة', 'أسئلة شائعة', 'FAQ'],
+  ['until_engagement', 'فوق العدّاد قبل الخطوبة', 'باقي على الخطوبة', 'Counting down to our engagement'],
+  ['until_wedding', 'فوق العدّاد قبل الفرح', 'باقي على الفرح 💍', 'Counting down to our wedding 💍'],
+  ['since_engagement', 'فوق العدّاد بعد الخطوبة', 'مرّ على خطوبتنا', 'Engaged for'],
   ['started', 'بعد بدء الحفل', 'بدأ الحفل 🎉 نورتونا', 'The celebration has begun 🎉'], ['ended', 'بعد انتهاء الحفل', 'شكرًا لمشاركتنا أجمل ليلة 🤍', 'Thank you for celebrating with us 🤍']
 ];
 const SECTION_NAMES = { story: 'جملة الـ POV', couple: 'صور العروسين', event: 'تفاصيل الحفل والخريطة', program: 'برنامج الحفل', rsvp: 'تأكيد الحضور', messages: 'دفتر التهاني', photos: 'رفع الصور والمعرض', faq: 'الأسئلة الشائعة', seating: 'ابحث عن ترابيزتك' };

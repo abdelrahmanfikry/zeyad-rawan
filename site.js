@@ -1,4 +1,4 @@
-import { api, DEMO, OFFLINE } from './api.js?v=7';
+import { api, DEMO, OFFLINE } from './api.js?v=8';
 
 // ============================================================
 //  الترجمة (عربي / إنجليزي)
@@ -32,6 +32,7 @@ const T = {
     prog_kicker: 'ليلتنا', prog_title: 'برنامج الحفل',
     couple_kicker: 'لحظاتنا', couple_title: 'حكايتنا بالصور', faq_kicker: 'قبل ما تسأل', faq_title: 'أسئلة شائعة',
     err_phone: 'من فضلك اكتب رقم الموبايل', deadline: 'آخر موعد لتأكيد الحضور: {d}',
+    until_engagement: 'باقي على الخطوبة', until_wedding: 'باقي على الفرح 💍', since_engagement: 'مرّ على خطوبتنا', since_wedding: 'مرّ على جوازنا 🤍',
     nav_seating: 'ترابيزتك', seat_kicker: 'مكانك محجوز', seat_title: 'ابحث عن ترابيزتك', seat_ph: 'اكتب اسمك…', seat_none: 'مش لاقيين الاسم ده — اسأل فريق الاستقبال 🤍', seat_table: 'ترابيزة'
   },
   en: {
@@ -62,6 +63,7 @@ const T = {
     prog_kicker: 'Our night', prog_title: 'The Programme',
     couple_kicker: 'Our moments', couple_title: 'Our Story in Photos', faq_kicker: 'Good to know', faq_title: 'FAQ',
     err_phone: 'Please enter your phone number', deadline: 'Kindly reply by {d}',
+    until_engagement: 'Counting down to our engagement', until_wedding: 'Counting down to our wedding 💍', since_engagement: 'Engaged for', since_wedding: 'Married for 🤍',
     nav_seating: 'Your table', seat_kicker: 'A seat saved for you', seat_title: 'Find Your Table', seat_ph: 'Type your name…', seat_none: "We couldn't find that name — please ask our hosts 🤍", seat_table: 'Table'
   }
 };
@@ -342,11 +344,21 @@ function renderProgram() {
 function tick() {
   const ev = eventTime();
   if (!ev) return;
-  const d = ev - Date.now();
-  const done = d <= 0;
-  $('#countdown').hidden = done;
-  $('#countdownDone').hidden = !done;
-  if (done) { $('#countdownDone').textContent = d > -12 * 3600e3 ? t('started') : t('ended'); return; }
+  const now = Date.now();
+  const wd = S.weddingDate ? eventTime(S.weddingDate) : null;
+  // الحفل شغال دلوقتي (أول 12 ساعة): رسالة بدل العدّاد
+  const live = (now >= ev && now - ev < 12 * 3600e3) || (wd && now >= wd && now - wd < 12 * 3600e3);
+  $('#countdown').hidden = !!live;
+  $('#cdLabel').hidden = !!live;
+  $('#countdownDone').hidden = !live;
+  if (live) { $('#countdownDone').textContent = t('started'); return; }
+  // الهدف: الخطوبة لو لسه، وبعدها الفرح لو متحدد، وبعد كده عدّاد تصاعدي
+  let target, key, up = false;
+  if (ev > now) { target = ev; key = 'until_engagement'; }
+  else if (wd && wd > now) { target = wd; key = 'until_wedding'; }
+  else { target = wd && wd < now ? wd : ev; key = wd && wd < now ? 'since_wedding' : 'since_engagement'; up = true; }
+  $('#cdLabel').textContent = t(key);
+  const d = Math.abs(target - now);
   const pad = (n) => String(n).padStart(2, '0');
   const set = (id, v) => { const el = $(id); if (el.textContent !== v) { el.textContent = v; el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); } };
   set('#cdD', pad(Math.floor(d / 864e5)));
@@ -354,10 +366,11 @@ function tick() {
   set('#cdM', pad(Math.floor((d % 36e5) / 6e4)));
   set('#cdS', pad(Math.floor((d % 6e4) / 1e3)));
   const ring = (id, frac) => { $(id).style.strokeDashoffset = 289 * (1 - Math.max(0, Math.min(1, frac))); };
-  ring('#rgD', Math.min(d / 864e5, 100) / 100);
+  ring('#rgD', up ? (Math.floor(d / 864e5) % 365) / 365 : Math.min(d / 864e5, 100) / 100);
   ring('#rgH', ((d % 864e5) / 36e5) / 24);
   ring('#rgM', ((d % 36e5) / 6e4) / 60);
   ring('#rgS', ((d % 6e4) / 1e3) / 60);
+  document.body.classList.toggle('counting-up', up);
 }
 setInterval(tick, 1000);
 let lastDay = null;
