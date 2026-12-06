@@ -12,12 +12,12 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231c1814'/%3E%3Ctext x='32' y='42' font-size='26' text-anchor='middle' fill='%23c9a86a' font-family='Georgia'%3EZ%26amp;R%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="site.css?v=6">
+  <link rel="stylesheet" href="site.css?v=7">
 </head>
 <body class="locked">
   <!-- ================= INTRO (ظرف الدعوة) ================= -->
@@ -38,6 +38,8 @@
     </div>
     <p class="intro-hint" data-i18n="intro_hint">اضغط على الختم لفتح الدعوة</p>
   </div>
+
+  <div class="scroll-progress" id="scrollProgress"></div>
 
   <div class="sticky-cta" id="stickyCta">
     <span data-bind="dateShort"></span>
@@ -92,13 +94,18 @@
 
       <div class="ornament" aria-hidden="true"><span></span><i>✦</i><span></span></div>
 
+      <div class="date-row" id="dateRow">
+        <span class="dr-side" id="drWeek"></span>
+        <span class="dr-mid"><b id="drDay">07</b><small id="drMonth">NOV</small></span>
+        <span class="dr-side" id="drYear"></span>
+      </div>
       <p class="hero-date" data-bind="dateLong"></p>
 
       <div class="countdown" id="countdown">
-        <div class="cd"><b id="cdD">00</b><small data-i18n="days">يوم</small></div>
-        <div class="cd"><b id="cdH">00</b><small data-i18n="hours">ساعة</small></div>
-        <div class="cd"><b id="cdM">00</b><small data-i18n="minutes">دقيقة</small></div>
-        <div class="cd"><b id="cdS">00</b><small data-i18n="seconds">ثانية</small></div>
+        <div class="cd" data-max="100"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="46"/><circle class="prg" id="rgD" cx="50" cy="50" r="46"/></svg><b id="cdD">00</b><small data-i18n="days">يوم</small></div>
+        <div class="cd"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="46"/><circle class="prg" id="rgH" cx="50" cy="50" r="46"/></svg><b id="cdH">00</b><small data-i18n="hours">ساعة</small></div>
+        <div class="cd"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="46"/><circle class="prg" id="rgM" cx="50" cy="50" r="46"/></svg><b id="cdM">00</b><small data-i18n="minutes">دقيقة</small></div>
+        <div class="cd"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="46"/><circle class="prg" id="rgS" cx="50" cy="50" r="46"/></svg><b id="cdS">00</b><small data-i18n="seconds">ثانية</small></div>
       </div>
       <p class="countdown-done" id="countdownDone" hidden></p>
 
@@ -122,7 +129,7 @@
   <!-- ================= COUPLE PHOTOS ================= -->
   <section id="couple" class="section section-couple" hidden>
     <div class="container">
-      <header class="section-head reveal">
+      <header class="section-head reveal" data-ghost="Moments">
         <p class="kicker" data-i18n="couple_kicker">لحظاتنا</p>
         <h2 data-i18n="couple_title">حكايتنا بالصور</h2>
       </header>
@@ -133,7 +140,7 @@
   <!-- ================= EVENT ================= -->
   <section id="event" class="section">
     <div class="container">
-      <header class="section-head reveal">
+      <header class="section-head reveal" data-ghost="Celebration">
         <p class="kicker" data-i18n="event_kicker">انضموا إلينا</p>
         <h2 data-i18n="event_title">تفاصيل الحفل</h2>
       </header>
@@ -178,7 +185,7 @@
   <!-- ================= PROGRAM ================= -->
   <section id="program" class="section section-program" hidden>
     <div class="container narrow">
-      <header class="section-head reveal">
+      <header class="section-head reveal" data-ghost="Programme">
         <p class="kicker" data-i18n="prog_kicker">ليلتنا</p>
         <h2 data-i18n="prog_title">برنامج الحفل</h2>
       </header>
@@ -189,7 +196,7 @@
   <!-- ================= RSVP ================= -->
   <section id="rsvp" class="section section-dark">
     <div class="container narrow">
-      <header class="section-head reveal">
+      <header class="section-head reveal" data-ghost="R.S.V.P">
         <p class="kicker" data-i18n="rsvp_kicker">هل ستشرّفنا؟</p>
         <h2 data-i18n="rsvp_title">تأكيد الحضور</h2>
       </header>
@@ -221,7 +228,7 @@
   <!-- ================= SEATING ================= -->
   <section id="seating" class="section section-soft" hidden>
     <div class="container narrow">
-      <header class="section-head reveal">
+      <header class="section-head reveal" data-ghost="Seating">
         <p class="kicker" data-i18n="seat_kicker">مكانك محجوز</p>
         <h2 data-i18n="seat_title">ابحث عن ترابيزتك</h2>
       </header>
@@ -235,7 +242,7 @@
   <!-- ================= MESSAGES ================= -->
   <section id="messages" class="section">
     <div class="container">
-      <header class="section-head reveal">
+      <header class="section-head reveal" data-ghost="Wishes">
         <p class="kicker" data-i18n="msg_kicker">اترك أثرًا</p>
         <h2 data-i18n="msg_title">دفتر التهاني</h2>
         <p class="lead" data-i18n="msg_lead">اكتب تهنئتك، أو ارسمها بخط إيدك</p>
@@ -291,7 +298,7 @@
   <!-- ================= PHOTOS ================= -->
   <section id="photos" class="section section-soft">
     <div class="container">
-      <header class="section-head reveal">
+      <header class="section-head reveal" data-ghost="Memories">
         <p class="kicker" data-i18n="ph_kicker">من عدستكم</p>
         <h2 data-i18n="ph_title">شاركونا لحظاتكم</h2>
         <p class="lead" data-i18n="ph_lead">ارفع الصور اللي صورتها في الحفل علشان نحتفظ بالذكرى سوا</p>
@@ -325,7 +332,7 @@
   <!-- ================= FAQ ================= -->
   <section id="faq" class="section" hidden>
     <div class="container narrow">
-      <header class="section-head reveal">
+      <header class="section-head reveal" data-ghost="Questions">
         <p class="kicker" data-i18n="faq_kicker">قبل ما تسأل</p>
         <h2 data-i18n="faq_title">أسئلة شائعة</h2>
       </header>
@@ -336,6 +343,7 @@
   <!-- ================= FOOTER ================= -->
   <footer class="footer">
     <div class="container">
+      <p class="footer-sign">with love,</p>
       <p class="footer-mono" data-bind="monogram">Z&amp;R</p>
       <p class="footer-names"><span data-bind="groomEn">Zeyad</span> &amp; <span data-bind="brideEn">Rawan</span></p>
       <p class="footer-date" data-bind="dateOnly"></p>
@@ -378,6 +386,7 @@
     </symbol>
   </svg>
 
-  <script type="module" src="site.js?v=6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script type="module" src="site.js?v=7"></script>
 </body>
 </html>

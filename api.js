@@ -2,7 +2,7 @@
 //  طبقة البيانات: Firebase (لو متظبط) أو وضع تجريبي على الجهاز
 //  الموقع ولوحة التحكم بيكلموا الملف ده بس — مفيش Firebase مباشر في أي مكان تاني
 // ============================================================
-import { FIREBASE_CONFIG, USE_FIREBASE_STORAGE, DEFAULT_SETTINGS } from './config.js?v=6';
+import { FIREBASE_CONFIG, USE_FIREBASE_STORAGE, DEFAULT_SETTINGS } from './config.js?v=7';
 
 const configured = (c) =>
   !!(c && c.apiKey && c.projectId && !/your-|YOUR_/i.test(c.apiKey + c.projectId));
@@ -244,4 +244,16 @@ async function firebaseBackend() {
   };
 }
 
-export const api = DEMO ? demoBackend() : await firebaseBackend();
+// لو مكتبة Firebase ماتحمّلتش (نت ضعيف/محجوب) الموقع مايقفش — يشتغل بنسخة محلية ويبيّن تنبيه
+export let OFFLINE = false;
+async function connect() {
+  if (DEMO) return demoBackend();
+  try {
+    return await Promise.race([firebaseBackend(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 12000))]);
+  } catch (e) {
+    console.error('Firebase unavailable', e);
+    OFFLINE = true;
+    return demoBackend();
+  }
+}
+export const api = await connect();

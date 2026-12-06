@@ -1,4 +1,4 @@
-import { api, DEMO, makeImageVariants } from './api.js?v=6';
+import { api, DEMO, OFFLINE, makeImageVariants } from './api.js?v=7';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -17,7 +17,8 @@ let S = {}, rsvps = [], messages = [], photos = [], unsubs = [];
 // ============================================================
 //  الدخول
 // ============================================================
-if (DEMO) { $('#loginSub').textContent = 'وضع تجريبي — اكتب أي إيميل وأي باسورد'; $('#demoNote').hidden = false; }
+if (OFFLINE) { $('#loginSub').textContent = '⚠️ تعذّر الاتصال بـ Firebase — اتأكد من النت وحدّث الصفحة'; }
+else if (DEMO) { $('#loginSub').textContent = 'وضع تجريبي — اكتب أي إيميل وأي باسورد'; $('#demoNote').hidden = false; }
 
 $('#loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();

@@ -1,4 +1,4 @@
-import { api, DEMO } from './api.js?v=6';
+import { api, DEMO, OFFLINE } from './api.js?v=7';
 
 // ============================================================
 //  الترجمة (عربي / إنجليزي)
@@ -208,12 +208,25 @@ function render() {
     monogram: `${g[0] || ''}&${b[0] || ''}`,
     tagline: L('tagline'), pov: L('pov'), brideName: lang === 'ar' ? S.brideAr : S.brideEn,
     venue: L('venue'), address: L('address'), dressCode: L('dressCode'), hashtag: S.hashtag || '',
-    dateLong: ev ? fmt(ev, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (lang === 'ar' ? ' \u200f— ' : ' · ') + fmt(ev, { hour: 'numeric', minute: '2-digit' }) : '',
+    dateLong: ev ? '\u200f' + fmt(ev, { hour: 'numeric', minute: '2-digit' }) + '\u200f  ·  ' + L('venue') : '',
     dateOnly: ev ? fmt(ev, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '',
     timeOnly: ev ? fmt(ev, { hour: 'numeric', minute: '2-digit' }) : '',
     dateShort: ev ? fmt(ev, { day: 'numeric', month: 'long' }) : ''
   };
   $$('[data-bind]').forEach((el) => { el.textContent = values[el.dataset.bind] ?? ''; });
+  // حروف الأسماء بتظهر واحد ورا التاني
+  let d = 0;
+  $$('.names-en [data-bind]').forEach((el) => {
+    el.replaceChildren(...[...el.textContent].map((c) => { const sp = document.createElement('span'); sp.className = 'ch'; sp.textContent = c; sp.style.setProperty('--d', d++); return sp; }));
+    d += 3;
+  });
+  if (ev) {
+    const en = (o) => new Intl.DateTimeFormat('en-GB', { timeZone: TZ, ...o }).format(ev);
+    $('#drWeek').textContent = en({ weekday: 'long' });
+    $('#drDay').textContent = en({ day: '2-digit' });
+    $('#drMonth').textContent = en({ month: 'short' });
+    $('#drYear').textContent = en({ year: 'numeric' });
+  }
   $('#dressCard').hidden = !values.dressCode;
   renderProgram();
   if (GUEST) {
@@ -340,6 +353,11 @@ function tick() {
   set('#cdH', pad(Math.floor((d % 864e5) / 36e5)));
   set('#cdM', pad(Math.floor((d % 36e5) / 6e4)));
   set('#cdS', pad(Math.floor((d % 6e4) / 1e3)));
+  const ring = (id, frac) => { $(id).style.strokeDashoffset = 289 * (1 - Math.max(0, Math.min(1, frac))); };
+  ring('#rgD', Math.min(d / 864e5, 100) / 100);
+  ring('#rgH', ((d % 864e5) / 36e5) / 24);
+  ring('#rgM', ((d % 36e5) / 6e4) / 60);
+  ring('#rgS', ((d % 6e4) / 1e3) / 60);
 }
 setInterval(tick, 1000);
 let lastDay = null;
@@ -705,9 +723,46 @@ new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; updSticky(); }
 new IntersectionObserver(([e]) => { atRsvp = e.isIntersecting; updSticky(); }, { threshold: .05 }).observe(rsvpEl);
 
 // ============================================================
+//  سكرول ناعم + شريط التقدّم + بارالاكس
+// ============================================================
+let lenis = null;
+function initSmooth() {
+  if (lenis || !window.Lenis || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  try {
+    lenis = new window.Lenis({ lerp: 0.09, smoothWheel: true });
+    const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+    requestAnimationFrame(raf);
+    document.documentElement.style.scrollBehavior = 'auto';
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="#"]'); if (!a || a.getAttribute('href').length < 2) return;
+      const el = document.querySelector(a.getAttribute('href')); if (!el) return;
+      e.preventDefault(); lenis.scrollTo(el, { offset: -70, duration: 1.4 });
+    });
+  } catch (err) { console.warn('lenis', err); lenis = null; }
+}
+window.addEventListener('load', initSmooth);
+setTimeout(initSmooth, 1500);
+const prog = $('#scrollProgress'), heroBg = $('#heroBg'), florals = $$('.floral'), heroInner = $('.hero-inner');
+function onScroll() {
+  const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+  prog.style.transform = `scaleX(${h > 0 ? y / h : 0})`;
+  if (y < innerHeight * 1.2) {
+    heroBg.style.transform = `translateY(${y * 0.35}px) scale(1.08)`;
+    florals.forEach((f, i) => { f.style.translate = `0 ${y * (i ? -0.12 : 0.18)}px`; });
+    heroInner.style.translate = `0 ${y * 0.18}px`;
+    heroInner.style.opacity = Math.max(0, 1 - y / (innerHeight * 0.85));
+  }
+}
+addEventListener('scroll', onScroll, { passive: true });
+heroInner.addEventListener('animationend', (e) => { if (e.target === heroInner) { heroInner.style.animation = 'none'; heroInner.style.opacity = '1'; onScroll(); } });
+// قفل السكرول الناعم وقت فتح الصورة
+new MutationObserver(() => { if (lenis) $('#lightbox').hidden ? lenis.start() : lenis.stop(); }).observe($('#lightbox'), { attributes: true, attributeFilter: ['hidden'] });
+
+// ============================================================
 //  تشغيل
 // ============================================================
 if (DEMO) $('#demoBanner').hidden = false;
+if (OFFLINE) { $('#demoBanner').hidden = false; $('#demoBanner').lastElementChild.textContent = lang === 'ar' ? 'تعذّر الاتصال بالسيرفر — جرّب تحدّث الصفحة' : 'Could not reach the server — try refreshing'; }
 api.watchSettings((s) => { S = s; render(); decideIntro(); updSticky(); });
 api.watchCouple((list) => { couple = list; renderCouple(); });
 api.watchMedia((m) => {
