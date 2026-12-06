@@ -2,7 +2,7 @@
 //  طبقة البيانات: Firebase (لو متظبط) أو وضع تجريبي على الجهاز
 //  الموقع ولوحة التحكم بيكلموا الملف ده بس — مفيش Firebase مباشر في أي مكان تاني
 // ============================================================
-import { FIREBASE_CONFIG, USE_FIREBASE_STORAGE, DEFAULT_SETTINGS } from './config.js?v=3';
+import { FIREBASE_CONFIG, USE_FIREBASE_STORAGE, DEFAULT_SETTINGS } from './config.js?v=4';
 
 const configured = (c) =>
   !!(c && c.apiKey && c.projectId && !/your-|YOUR_/i.test(c.apiKey + c.projectId));
@@ -82,6 +82,13 @@ function demoBackend() {
     saveSettings: async (p) => write('settings', { ...read('settings', {}), ...p }),
     watchMedia: (cb) => watch('media', () => cb(read('media', {}))),
     saveMedia: async (p) => write('media', { ...read('media', {}), ...p }),
+    watchCouple: (cb) => watch('couple', () => cb(list('couple').sort((a, b) => a.order - b.order))),
+    addCouple: async (file) => {
+      const v = await makeImageVariants(file, 1000);
+      write('couple', [...list('couple'), { id: newId(), img: v.full, order: Date.now(), createdAt: Date.now() }]);
+    },
+    updateCouple: async (id, p) => patch('couple', id, p),
+    deleteCouple: async (id) => remove('couple', id),
 
     addMessage: async (m) => {
       const s = settings();
@@ -161,6 +168,14 @@ async function firebaseBackend() {
     saveSettings: (p) => setDoc(doc(db, 'settings', 'site'), p, { merge: true }),
     watchMedia: (cb) => onSnapshot(doc(db, 'settings', 'media'), (d) => cb(d.data() || {}), () => cb({})),
     saveMedia: (p) => setDoc(doc(db, 'settings', 'media'), p, { merge: true }),
+    watchCouple: (cb) => onSnapshot(collection(db, 'couple'),
+      (s) => cb(s.docs.map((d) => ({ ...d.data(), id: d.id })).sort((a, b) => (a.order || 0) - (b.order || 0))), () => cb([])),
+    addCouple: async (file) => {
+      const v = await makeImageVariants(file, 1400);
+      await setDoc(doc(collection(db, 'couple')), { img: v.full, order: Date.now(), createdAt: serverTimestamp() });
+    },
+    updateCouple: (id, p) => updateDoc(doc(db, 'couple', id), p),
+    deleteCouple: (id) => deleteDoc(doc(db, 'couple', id)),
 
     addMessage: (m) => setDoc(doc(collection(db, 'messages')), {
       name: m.name, relation: m.relation || '', type: m.type, text: m.text || '', drawing: m.drawing || '',

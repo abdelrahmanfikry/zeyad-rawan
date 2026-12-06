@@ -1,4 +1,4 @@
-import { api, DEMO } from './api.js?v=3';
+import { api, DEMO } from './api.js?v=4';
 
 // ============================================================
 //  الترجمة (عربي / إنجليزي)
@@ -29,7 +29,9 @@ const T = {
     not_image: 'ملف مش صورة', copied: 'تم نسخ الرابط', started: 'بدأ الحفل 🎉 نورتونا', ended: 'شكرًا لمشاركتنا أجمل ليلة 🤍',
     share_text: 'دعوة خطوبة {g} و {b} 🤍', photo_by: 'صورة من {name}',
     intro_sub: 'يتشرفان بدعوتكم لحفل خطوبتهما', intro_hint: 'اضغط على الختم لفتح الدعوة', dear: 'إلى {name} العزيز', dear_hero: 'أهلًا {name} 🤍',
-    prog_kicker: 'ليلتنا', prog_title: 'برنامج الحفل'
+    prog_kicker: 'ليلتنا', prog_title: 'برنامج الحفل',
+    couple_kicker: 'لحظاتنا', couple_title: 'حكايتنا بالصور', faq_kicker: 'قبل ما تسأل', faq_title: 'أسئلة شائعة',
+    err_phone: 'من فضلك اكتب رقم الموبايل', deadline: 'آخر موعد لتأكيد الحضور: {d}'
   },
   en: {
     demo: 'Demo mode — data is saved on this device until Firebase is connected',
@@ -56,7 +58,9 @@ const T = {
     not_image: 'Not an image', copied: 'Link copied', started: 'The celebration has begun 🎉', ended: 'Thank you for celebrating with us 🤍',
     share_text: "{g} & {b}'s engagement 🤍", photo_by: 'Photo by {name}',
     intro_sub: 'request the pleasure of your company', intro_hint: 'Tap the seal to open your invitation', dear: 'Dear {name}', dear_hero: 'Welcome, {name} 🤍',
-    prog_kicker: 'Our night', prog_title: 'The Programme'
+    prog_kicker: 'Our night', prog_title: 'The Programme',
+    couple_kicker: 'Our moments', couple_title: 'Our Story in Photos', faq_kicker: 'Good to know', faq_title: 'FAQ',
+    err_phone: 'Please enter your phone number', deadline: 'Kindly reply by {d}'
   }
 };
 
@@ -65,7 +69,7 @@ let S = {};               // الإعدادات الحالية
 const GUEST = (new URLSearchParams(location.search).get('to') || '').trim().slice(0, 40);
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const t = (k, vars = {}) => (T[lang][k] || T.ar[k] || k).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
+const t = (k, vars = {}) => (S[lang === 'ar' ? 'labelsAr' : 'labelsEn']?.[k] || T[lang][k] || T.ar[k] || k).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
 const L = (key) => S[key + (lang === 'ar' ? 'Ar' : 'En')] || S[key + 'Ar'] || S[key + 'En'] || '';
 
 // ---------------- Toast ----------------
@@ -90,8 +94,8 @@ function tzOffset(ms) {
     .formatToParts(ms).map((x) => [x.type, x.value]));
   return Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second) - ms;
 }
-function eventTime() {
-  const m = (S.eventDate || '').match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/);
+function eventTime(str) {
+  const m = (typeof str === 'string' ? str : S.eventDate || '').match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/);
   if (!m) return null;
   const guess = Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5]);
   let ms = guess - tzOffset(guess);
@@ -103,7 +107,55 @@ const fmt = (ms, opts) => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-
 // ============================================================
 //  تطبيق الإعدادات على الصفحة
 // ============================================================
+// ---------------- الثيم ----------------
+const THEMES = {
+  champagne: ['#c9a86a', '#1c1814', '#f8f3eb'],
+  rose: ['#d4a5a0', '#2a1c1f', '#fbf3f1'],
+  emerald: ['#b9a26a', '#0f2a24', '#f3f1ea'],
+  navy: ['#c8b07a', '#121a2c', '#f4f2ee'],
+  noir: ['#d9d9d9', '#0e0e0e', '#f5f5f3']
+};
+const hexRgb = (h) => { const n = parseInt((h || '#000').replace('#', '').padEnd(6, '0'), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const shade = (h, f) => '#' + hexRgb(h).map((c) => Math.round(Math.max(0, Math.min(255, c * f))).toString(16).padStart(2, '0')).join('');
+const loadedFonts = new Set(['Aref Ruqaa']);
+function applyTheme() {
+  const [g, ink, ivory] = S.theme === 'custom' ? [S.colorGold, S.colorInk, S.colorIvory] : (THEMES[S.theme] || THEMES.champagne);
+  const r = document.documentElement.style;
+  r.setProperty('--gold', g); r.setProperty('--gold-deep', shade(g, .82)); r.setProperty('--gold-rgb', hexRgb(g).join(','));
+  r.setProperty('--ink', ink); r.setProperty('--ink-2', shade(ink, 1.3)); r.setProperty('--ivory', ivory);
+  r.setProperty('--paper', shade(ivory, 1.02)); r.setProperty('--blush', shade(ivory, .93));
+  document.querySelector('meta[name=theme-color]').content = ink;
+  const f = S.fontAr || 'Aref Ruqaa';
+  if (!loadedFonts.has(f)) {
+    loadedFonts.add(f);
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${encodeURIComponent(f)}:wght@400;700&display=swap` }));
+  }
+  r.setProperty('--f-ar', `'${f}', 'IBM Plex Sans Arabic', serif`);
+  document.body.classList.toggle('no-sparkles', S.sparklesOn === false);
+  document.body.classList.toggle('no-floral', S.floralOn === false);
+  document.body.classList.toggle('no-shimmer', S.shimmerOn === false);
+}
+
+// ---------------- ترتيب وإظهار الأقسام ----------------
+const NAV_FOR = { event: 'event', rsvp: 'rsvp', messages: 'messages', photos: 'photos' };
+function applySections() {
+  const footer = $('.footer');
+  const order = [...(S.sectionOrder || []), 'story', 'couple', 'event', 'program', 'rsvp', 'messages', 'photos', 'faq']
+    .filter((v, i, a) => a.indexOf(v) === i);
+  const hidden = new Set(S.sectionHidden || []);
+  order.forEach((id) => { const el = document.getElementById(id); if (el) footer.before(el); });
+  order.forEach((id) => {
+    const el = document.getElementById(id); if (!el) return;
+    el.classList.toggle('admin-off', hidden.has(id));
+  });
+  $$('#navLinks a').forEach((a) => { const id = a.getAttribute('href').slice(1); a.hidden = hidden.has(id); });
+  $$('section[id]').forEach((sec) => { sec.style.display = sec.classList.contains('admin-off') ? 'none' : ''; });
+}
+
 function render() {
+  applyTheme();
+  applySections();
+  renderExtras();
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   $('#langBtn').textContent = lang === 'ar' ? 'EN' : 'ع';
@@ -146,8 +198,8 @@ function render() {
   $('#qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=0&color=1c1814&data=${encodeURIComponent(siteUrl() + '#photos')}`;
 
   // فتح/قفل الأقسام
-  $('#rsvpForm').hidden = !S.rsvpOpen || !$('#rsvpDone').hidden;
-  $('#rsvpClosed').hidden = !!S.rsvpOpen;
+  $('#rsvpForm').hidden = !rsvpOpenNow() || !$('#rsvpDone').hidden;
+  $('#rsvpClosed').hidden = rsvpOpenNow();
   $('#composer').classList.toggle('closed', !S.messagesOpen);
   $$('#composer > :not(#msgClosed)').forEach((el) => { el.style.display = S.messagesOpen ? '' : 'none'; });
   $('#msgClosed').hidden = !!S.messagesOpen;
@@ -161,6 +213,66 @@ function render() {
 const siteUrl = () => (location.protocol.startsWith('http') && !/localhost|127\.0\.0\.1/.test(location.host)
   ? location.origin + location.pathname.replace(/index\.html$/, '')
   : S.siteUrl || location.href.split('#')[0]);
+
+// ---------------- إضافات: إعلان، موسيقى، واتساب، أسئلة، حضور ----------------
+function rsvpOpenNow() {
+  if (!S.rsvpOpen) return false;
+  if (S.rsvpDeadline) { const ev = eventTime(S.rsvpDeadline); if (ev && Date.now() > ev) return false; }
+  return true;
+}
+function renderExtras() {
+  const ann = L('announcement');
+  const closed = sessionStorage.getItem('zr_ann_x') === ann;
+  $('#announce').hidden = !ann || closed;
+  $('#announceText').textContent = ann;
+  document.body.classList.toggle('has-announce', !!ann && !closed);
+
+  const audio = $('#music');
+  $('#musicBtn').hidden = !S.musicUrl;
+  if (S.musicUrl && audio.getAttribute('src') !== S.musicUrl) audio.src = S.musicUrl;
+
+  const wa = (S.contactWhatsapp || '').replace(/[^\d]/g, '').replace(/^0/, '20');
+  $('#waContact').hidden = !wa;
+  if (wa) $('#waContact').href = `https://wa.me/${wa}`;
+
+  const faqs = (L('faq') || '').split('\n').map((l) => l.split('|').map((x) => x.trim())).filter((l) => l[0] && l[1]);
+  $('#faq').hidden = !faqs.length;
+  $('#faqList').replaceChildren(...faqs.map(([q, a]) => {
+    const d = document.createElement('details'); const sm = document.createElement('summary'); const p = document.createElement('p');
+    sm.textContent = q; p.textContent = a; d.append(sm, p); return d;
+  }));
+
+  const max = Math.max(1, Math.min(20, +S.maxGuests || 10));
+  rsvpForm.guests.max = max;
+  if (+rsvpForm.guests.value > max) rsvpForm.guests.value = max;
+  rsvpForm.phone.required = !!S.phoneRequired;
+  const dl = $('#rsvpDeadline') || Object.assign(document.createElement('p'), { id: 'rsvpDeadline', className: 'rsvp-deadline' });
+  if (!dl.isConnected) $('#rsvp .section-head').after(dl);
+  const dlMs = S.rsvpDeadline ? eventTime(S.rsvpDeadline) : null;
+  dl.hidden = !dlMs || !rsvpOpenNow();
+  if (dlMs) dl.textContent = t('deadline', { d: fmt(dlMs, { day: 'numeric', month: 'long' }) });
+}
+$('#announceX').addEventListener('click', () => { sessionStorage.setItem('zr_ann_x', L('announcement')); renderExtras(); });
+$('#musicBtn').addEventListener('click', () => toggleMusic());
+function toggleMusic(force) {
+  const a = $('#music'); if (!S.musicUrl) return;
+  const play = force ?? a.paused;
+  if (play) a.play().then(() => $('#musicBtn').classList.add('playing')).catch(() => {});
+  else { a.pause(); $('#musicBtn').classList.remove('playing'); }
+}
+
+// ---------------- صور العروسين ----------------
+let couple = [];
+function renderCouple() {
+  $('#couple').hidden = !couple.length;
+  const strip = $('#coupleStrip');
+  strip.classList.toggle('center', couple.length <= 3);
+  strip.replaceChildren(...couple.map((c, i) => {
+    const f = document.createElement('figure'); const img = new Image(); img.src = c.img; img.alt = ''; img.loading = 'lazy';
+    f.append(img); f.addEventListener('click', () => openLb(i, couple.map((x) => ({ id: x.id, thumb: x.img, url: x.img }))));
+    return f;
+  }));
+}
 
 // ---------------- برنامج الحفل ----------------
 function renderProgram() {
@@ -210,25 +322,26 @@ $('#icsBtn').addEventListener('click', () => {
 const rsvpForm = $('#rsvpForm');
 rsvpForm.addEventListener('change', () => { $('#guestsField').hidden = rsvpForm.attending.value !== 'yes'; });
 $$('.stepper button').forEach((b) => b.addEventListener('click', () => {
-  const i = rsvpForm.guests; i.value = Math.min(20, Math.max(1, (+i.value || 1) + +b.dataset.step));
+  const i = rsvpForm.guests; i.value = Math.min(+i.max || 20, Math.max(1, (+i.value || 1) + +b.dataset.step));
 }));
 rsvpForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const name = rsvpForm.name.value.trim();
   rsvpForm.name.closest('.field').classList.toggle('invalid', !name);
   if (!name) return toast(t('err_name'), true);
+  if (S.phoneRequired && rsvpForm.attending.value === 'yes' && !rsvpForm.phone.value.trim()) { rsvpForm.phone.focus(); return toast(t('err_phone'), true); }
   const attending = rsvpForm.attending.value === 'yes';
   const btn = rsvpForm.querySelector('[type=submit]'); btn.disabled = true;
   try {
     await api.addRsvp({ name, phone: rsvpForm.phone.value.trim(), attending,
-      guests: attending ? Math.min(20, Math.max(1, +rsvpForm.guests.value || 1)) : 0, note: rsvpForm.note.value.trim() });
+      guests: attending ? Math.min(+S.maxGuests || 20, 20, Math.max(1, +rsvpForm.guests.value || 1)) : 0, note: rsvpForm.note.value.trim() });
     $('#rsvpDoneTitle').textContent = t(attending ? 'rsvp_yes_done' : 'rsvp_no_done', { name: name.split(' ')[0] });
     rsvpForm.hidden = true; $('#rsvpDone').hidden = false;
     rsvpForm.reset(); $('#guestsField').hidden = false;
   } catch (err) { console.error(err); toast(errMsg(err), true); }
   btn.disabled = false;
 });
-$('#rsvpAgain').addEventListener('click', () => { $('#rsvpDone').hidden = true; rsvpForm.hidden = !S.rsvpOpen; });
+$('#rsvpAgain').addEventListener('click', () => { $('#rsvpDone').hidden = true; rsvpForm.hidden = !rsvpOpenNow(); });
 
 // ============================================================
 //  لوحة الكتابة بخط اليد
@@ -422,6 +535,7 @@ async function upload(files) {
 let photos = [];
 let galleryLimit = 24;
 let lbIndex = 0;
+let lbItems = [];
 function renderGallery() {
   $('#phTotal').textContent = photos.length;
   $('#galleryEmpty').hidden = photos.length > 0;
@@ -431,21 +545,22 @@ function renderGallery() {
     const img = new Image(); img.loading = 'lazy'; img.alt = ''; img.src = p.thumb;
     fig.append(img);
     if (p.name) { const c = document.createElement('figcaption'); c.textContent = p.name; fig.append(c); }
-    fig.addEventListener('click', () => openLb(i));
+    fig.addEventListener('click', () => openLb(i, photos));
     return fig;
   }));
 }
 $('#galleryMore').addEventListener('click', () => { galleryLimit += 24; renderGallery(); });
 
-async function openLb(i) {
-  lbIndex = (i + photos.length) % photos.length;
-  const p = photos[lbIndex];
+async function openLb(i, list) {
+  if (list) lbItems = list;
+  lbIndex = (i + lbItems.length) % lbItems.length;
+  const p = lbItems[lbIndex];
   const img = $('#lbImg');
   $('#lightbox').hidden = false; document.body.style.overflow = 'hidden';
   img.src = p.thumb;
   $('#lbCap').textContent = p.name ? t('photo_by', { name: p.name }) : '';
   const full = await api.getPhotoFull(p);
-  if (photos[lbIndex] === p) { img.src = full; $('#lbDl').href = full; $('#lbDl').download = `photo-${p.id}.jpg`; }
+  if (lbItems[lbIndex] === p) { img.src = full; $('#lbDl').href = full; $('#lbDl').download = `photo-${p.id}.jpg`; }
 }
 const closeLb = () => { $('#lightbox').hidden = true; document.body.style.overflow = ''; };
 $('#lbClose').addEventListener('click', closeLb);
@@ -499,10 +614,17 @@ function reveal() {
   startSparkles();
 }
 const intro = $('#intro');
-if (sessionStorage.getItem('zr_opened') || location.hash.length > 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  intro.remove(); reveal();
-} else {
+let introDecided = false;
+function decideIntro() {
+  if (introDecided) return; introDecided = true;
+  if (S.introOn === false || sessionStorage.getItem('zr_opened') || location.hash.length > 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    intro.remove(); reveal();
+  } else intro.classList.remove('wait');
+}
+{
   const open = () => {
+    if (intro.classList.contains('open')) return;
+    toggleMusic(true);
     intro.classList.add('open'); sessionStorage.setItem('zr_opened', '1');
     setTimeout(() => { intro.classList.add('gone'); reveal(); }, 1700);
     setTimeout(() => intro.remove(), 2800);
@@ -537,7 +659,7 @@ function startSparkles() {
 // شريط "أكّد حضورك" على الموبايل: يظهر بعد الغلاف ويختفي عند قسم الحضور
 const heroEl = $('#home'), rsvpEl = $('#rsvp');
 let pastHero = false, atRsvp = false;
-const updSticky = () => $('#stickyCta').classList.toggle('show', pastHero && !atRsvp && !!S.rsvpOpen);
+const updSticky = () => $('#stickyCta').classList.toggle('show', pastHero && !atRsvp && rsvpOpenNow() && !(S.sectionHidden || []).includes('rsvp'));
 new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; updSticky(); }, { threshold: .1 }).observe(heroEl);
 new IntersectionObserver(([e]) => { atRsvp = e.isIntersecting; updSticky(); }, { threshold: .05 }).observe(rsvpEl);
 
@@ -545,7 +667,8 @@ new IntersectionObserver(([e]) => { atRsvp = e.isIntersecting; updSticky(); }, {
 //  تشغيل
 // ============================================================
 if (DEMO) $('#demoBanner').hidden = false;
-api.watchSettings((s) => { S = s; render(); });
+api.watchSettings((s) => { S = s; render(); decideIntro(); updSticky(); });
+api.watchCouple((list) => { couple = list; renderCouple(); });
 api.watchMedia((m) => {
   const bg = $('#heroBg');
   if (m.hero) { bg.style.backgroundImage = `url("${m.hero}")`; bg.classList.add('on'); }

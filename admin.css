@@ -196,3 +196,27 @@ select { width: auto; }
 .invites { list-style: none; display: grid; gap: 6px; margin-top: 12px; max-height: 360px; overflow: auto; }
 .invites li { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
 .invites .mono-url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+.subnav { display: flex; gap: 6px; flex-wrap: wrap; position: sticky; top: 0; z-index: 4; background: var(--bg); padding: 6px 0 10px; }
+.subnav button { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: .88rem; color: var(--muted); display: inline-flex; gap: 8px; align-items: center; }
+.subnav button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.panel { display: none; gap: 18px; }
+.panel.on { display: grid; animation: in .25s ease; }
+.switch.wide, .wide { grid-column: 1 / -1; }
+.color-row { display: flex; align-items: center; gap: 10px; }
+.color-row input { width: 52px; height: 40px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
+.sec-list { list-style: none; display: grid; gap: 8px; }
+.sec-list li { display: grid; grid-template-columns: 30px 1fr auto auto auto; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.sec-list li.off { opacity: .5; background: #faf7f2; }
+.sec-list .grip { width: 26px; height: 26px; border-radius: 50%; background: #f1e9db; display: grid; place-items: center; font-size: .8rem; font-weight: 600; }
+.icon[disabled] { opacity: .25; pointer-events: none; }
+.switch.mini { padding: 0; border: 0; }
+.couple-admin { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.c-item { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+.c-item img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; }
+.c-tools { display: flex; justify-content: space-between; padding: 4px; }
+.labels { display: grid; gap: 8px; }
+.lab-row { display: grid; grid-template-columns: 170px 1fr 1fr; gap: 8px; align-items: center; font-size: .85rem; }
+.lab-row input { padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; }
+.lab-row input:focus { outline: none; border-color: var(--gold); }
+@media (max-width: 860px) { .lab-row { grid-template-columns: 1fr; } .subnav button { flex: 1 1 auto; justify-content: center; } }
+.invites li { grid-template-columns: auto auto 1fr auto auto; }

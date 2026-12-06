@@ -1,4 +1,4 @@
-import { api, DEMO, makeImageVariants } from './api.js?v=3';
+import { api, DEMO, makeImageVariants } from './api.js?v=4';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -42,14 +42,15 @@ api.onAuth((state) => {
   }
   $('#loginView').hidden = true; $('#appView').hidden = false;
   $('#whoAmI').textContent = state.user.email || '';
-  start();
+  setTimeout(start); // بعد ما الملف كله يتحمّل
 });
 
 function start() {
   unsubs.push(
-    api.watchSettings((s) => { S = s; renderSettings(); renderShare(); renderOverview(); $('#brandMono').textContent = `${(S.groomEn || ' ')[0]}&${(S.brideEn || ' ')[0]}`; }),
+    api.watchSettings((s) => { S = s; renderSettings(); renderShare(); renderOverview(); renderInvites(); $('#brandMono').textContent = `${(S.groomEn || ' ')[0]}&${(S.brideEn || ' ')[0]}`; }),
     api.watchMedia((m) => { media = m; renderHeroPreview(); }),
-    api.watchRsvps((l) => { rsvps = l; renderRsvps(); renderOverview(); }),
+    api.watchCouple((l) => { couple = l; renderCoupleAdmin(); }),
+    api.watchRsvps((l) => { rsvps = l; renderRsvps(); renderOverview(); renderInvites(); }),
     api.watchMessages(true, (l) => { messages = l; renderMessages(); renderOverview(); }),
     api.watchPhotos(true, (l) => { photos = l; renderPhotos(); renderOverview(); })
   );
@@ -273,62 +274,174 @@ async function zipPhotos(items, btn) {
 }
 
 // ============================================================
-//  الإعدادات
+//  الإعدادات — كل حاجة في الموقع بتتظبط من هنا
 // ============================================================
-const SCHEMA = [
-  ['الأسماء', [['groomAr', 'اسم العريس (عربي)'], ['brideAr', 'اسم العروسة (عربي)'], ['groomEn', 'اسم العريس (English)', 'ltr'], ['brideEn', 'اسم العروسة (English)', 'ltr']]],
-  ['النصوص', [['taglineAr', 'الجملة تحت الأسماء (عربي)'], ['taglineEn', 'Tagline (English)', 'ltr'],
-    ['povAr', 'جملة الـ POV (عربي)', '', 'area'], ['povEn', 'POV (English)', 'ltr', 'area']]],
-  ['الموعد والمكان', [['eventDate', 'تاريخ ووقت الحفل (بتوقيت القاهرة)', '', 'datetime-local'], ['mapQuery', 'البحث في الخريطة', '', '', 'اكتب اسم القاعة زي ما بيظهر في Google Maps'],
-    ['venueAr', 'اسم المكان (عربي)'], ['venueEn', 'Venue (English)', 'ltr'], ['addressAr', 'العنوان (عربي)'], ['addressEn', 'Address (English)', 'ltr'],
-    ['dressCodeAr', 'الدريس كود (عربي) — اختياري'], ['dressCodeEn', 'Dress code (English) — optional', 'ltr']]],
-  ['برنامج الحفل', [['programAr', 'البرنامج (عربي) — كل سطر: الوقت | الفقرة', '', 'area', 'مثال: 20:00 | دخول العروسين — سيبه فاضي لو مش عاوز القسم يظهر'],
-    ['programEn', 'Programme (English) — time | item', 'ltr', 'area']]],
-  ['الروابط', [['instagram', 'حساب إنستجرام (من غير @)', 'ltr'], ['hashtag', 'الهاشتاج', 'ltr'], ['siteUrl', 'رابط الموقع (للـ QR)', 'ltr', 'url']]]
+const F = (k, label, o = {}) => ({ k, label, ...o });
+const PANELS = [
+  ['info', 'المعلومات', 'fa-solid fa-circle-info', [
+    ['الأسماء', [F('groomAr', 'اسم العريس (عربي)'), F('brideAr', 'اسم العروسة (عربي)'), F('groomEn', 'اسم العريس (English)', { dir: 'ltr' }), F('brideEn', 'اسم العروسة (English)', { dir: 'ltr' })]],
+    ['النصوص الرئيسية', [F('taglineAr', 'الجملة تحت الأسماء (عربي)'), F('taglineEn', 'Tagline (English)', { dir: 'ltr' }),
+      F('povAr', 'جملة الـ POV (عربي)', { type: 'area' }), F('povEn', 'POV (English)', { type: 'area', dir: 'ltr' })]],
+    ['الموعد والمكان', [F('eventDate', 'تاريخ ووقت الحفل (بتوقيت القاهرة)', { type: 'datetime-local' }), F('mapQuery', 'البحث في الخريطة', { hint: 'اسم القاعة زي ما بيظهر في Google Maps' }),
+      F('venueAr', 'اسم المكان (عربي)'), F('venueEn', 'Venue (English)', { dir: 'ltr' }), F('addressAr', 'العنوان (عربي)'), F('addressEn', 'Address (English)', { dir: 'ltr' }),
+      F('dressCodeAr', 'الدريس كود (عربي) — اختياري'), F('dressCodeEn', 'Dress code (English)', { dir: 'ltr' })]],
+    ['الروابط', [F('instagram', 'حساب إنستجرام (من غير @)', { dir: 'ltr' }), F('hashtag', 'الهاشتاج', { dir: 'ltr' }), F('siteUrl', 'رابط الموقع (للـ QR)', { dir: 'ltr', type: 'url' }),
+      F('contactWhatsapp', 'رقم واتساب للاستفسارات (زرار عائم)', { dir: 'ltr', hint: 'مثال: 01012345678 — سيبه فاضي لإخفاء الزرار' })]]
+  ]],
+  ['design', 'المظهر', 'fa-solid fa-palette', [
+    ['الألوان', [F('theme', 'الثيم', { type: 'select', options: [['champagne', 'شامبين ذهبي'], ['rose', 'روز'], ['emerald', 'زمردي'], ['navy', 'كحلي'], ['noir', 'أبيض وأسود'], ['custom', 'مخصص (من الألوان تحت)']] }),
+      F('fontAr', 'خط العناوين العربي', { type: 'select', options: [['Aref Ruqaa', 'رقعة (عارف رقعة)'], ['Amiri', 'نسخ (أميري)'], ['Reem Kufi', 'كوفي (ريم كوفي)'], ['El Messiri', 'المسيري'], ['Lateef', 'لطيف'], ['Marhey', 'مرحي (مرح)']] }),
+      F('colorGold', 'اللون الأساسي (مخصص)', { type: 'color' }), F('colorInk', 'اللون الداكن (مخصص)', { type: 'color' }), F('colorIvory', 'لون الخلفية (مخصص)', { type: 'color' })]],
+    ['المؤثرات', [F('introOn', 'ظرف الدعوة الافتتاحي', { type: 'switch', hint: 'الضيف يفتح الظرف بالختم قبل ما يشوف الموقع' }),
+      F('sparklesOn', 'جزيئات ذهبية في الغلاف', { type: 'switch' }), F('floralOn', 'الزخارف النباتية', { type: 'switch' }), F('shimmerOn', 'لمعة الأسماء', { type: 'switch' })]],
+    ['صورة الغلاف', [{ custom: 'hero' }]],
+    ['الموسيقى', [F('musicUrl', 'رابط ملف موسيقى (mp3)', { dir: 'ltr', type: 'url', hint: 'لينك مباشر لملف mp3 — بتشتغل لما الضيف يفتح الظرف، وفي زرار تشغيل/إيقاف' })]]
+  ]],
+  ['sections', 'الأقسام', 'fa-solid fa-layer-group', [
+    ['ترتيب وإظهار الأقسام', [{ custom: 'sections' }]],
+    ['صور العروسين', [{ custom: 'couple' }]],
+    ['برنامج الحفل', [F('programAr', 'البرنامج (عربي) — كل سطر: الوقت | الفقرة', { type: 'area', rows: 6, hint: 'مثال: 20:00 | دخول العروسين' }), F('programEn', 'Programme (English)', { type: 'area', rows: 6, dir: 'ltr' })]],
+    ['الأسئلة الشائعة', [F('faqAr', 'كل سطر: السؤال | الإجابة', { type: 'area', rows: 5 }), F('faqEn', 'Question | Answer', { type: 'area', rows: 5, dir: 'ltr' })]],
+    ['شريط إعلان أعلى الموقع', [F('announcementAr', 'الإعلان (عربي)', { hint: 'مثال: تم تغيير مكان الحفل — سيبه فاضي لإخفائه' }), F('announcementEn', 'Announcement (English)', { dir: 'ltr' })]]
+  ]],
+  ['control', 'التحكم', 'fa-solid fa-toggle-on', [
+    ['الاستقبال', [F('rsvpOpen', 'استقبال تأكيدات الحضور', { type: 'switch' }), F('messagesOpen', 'استقبال التهاني', { type: 'switch' }), F('uploadsOpen', 'استقبال رفع الصور', { type: 'switch' }),
+      F('moderation', 'مراجعة قبل النشر', { type: 'switch', hint: 'أي تهنئة أو صورة جديدة متظهرش غير بعد موافقتك' })]],
+    ['تأكيد الحضور', [F('rsvpDeadline', 'آخر موعد للرد (اختياري)', { type: 'datetime-local', hint: 'بعده الفورم بيقفل لوحده' }), F('maxGuests', 'أقصى عدد أفراد للرد الواحد', { type: 'number' }),
+      F('phoneRequired', 'رقم الموبايل إجباري', { type: 'switch' })]]
+  ]],
+  ['labels', 'نصوص الموقع', 'fa-solid fa-font', [['كل العناوين والأزرار — سيب الخانة فاضية علشان يفضل النص الافتراضي', [{ custom: 'labels' }]]]]
 ];
-const SWITCHES = [
-  ['rsvpOpen', 'استقبال تأكيدات الحضور', 'اقفلها بعد آخر موعد للرد'],
-  ['messagesOpen', 'استقبال التهاني', ''],
-  ['uploadsOpen', 'استقبال رفع الصور', ''],
-  ['moderation', 'مراجعة قبل النشر', 'أي تهنئة أو صورة جديدة متظهرش غير لما توافق عليها']
+const LABELS = [
+  ['intro_sub', 'جملة الظرف', 'يتشرفان بدعوتكم لحفل خطوبتهما', 'request the pleasure of your company'],
+  ['intro_hint', 'تحت الظرف', 'اضغط على الختم لفتح الدعوة', 'Tap the seal to open your invitation'],
+  ['cta_rsvp', 'زرار تأكيد الحضور', 'أكّد حضورك', 'RSVP'], ['cta_details', 'زرار التفاصيل', 'تفاصيل الحفل', 'Event details'],
+  ['couple_kicker', 'فوق عنوان الصور', 'لحظاتنا', 'Our moments'], ['couple_title', 'عنوان صور العروسين', 'حكايتنا بالصور', 'Our Story in Photos'],
+  ['event_kicker', 'فوق عنوان الحفل', 'انضموا إلينا', 'Join us'], ['event_title', 'عنوان تفاصيل الحفل', 'تفاصيل الحفل', 'The Celebration'],
+  ['prog_kicker', 'فوق البرنامج', 'ليلتنا', 'Our night'], ['prog_title', 'عنوان البرنامج', 'برنامج الحفل', 'The Programme'],
+  ['rsvp_kicker', 'فوق الحضور', 'هل ستشرّفنا؟', 'Will you join us?'], ['rsvp_title', 'عنوان الحضور', 'تأكيد الحضور', 'RSVP'],
+  ['yes_attend', 'اختيار الحضور', 'سأحضر بكل سرور', 'Joyfully accept'], ['no_attend', 'اختيار الاعتذار', 'أعتذر، لن أتمكن', 'Regretfully decline'],
+  ['rsvp_yes_done', 'شكر بعد الحضور ({name} = الاسم)', 'شكرًا {name}! في انتظارك 🤍', 'Thank you {name}! See you there 🤍'],
+  ['msg_kicker', 'فوق التهاني', 'اترك أثرًا', 'Leave a note'], ['msg_title', 'عنوان التهاني', 'دفتر التهاني', 'Guest Book'], ['msg_lead', 'وصف التهاني', 'اكتب تهنئتك، أو ارسمها بخط إيدك', 'Write your wishes, or draw them by hand'],
+  ['ph_kicker', 'فوق الصور', 'من عدستكم', 'Through your lens'], ['ph_title', 'عنوان رفع الصور', 'شاركونا لحظاتكم', 'Share Your Moments'], ['gallery', 'عنوان المعرض', 'معرض الذكريات', 'Memories'],
+  ['faq_kicker', 'فوق الأسئلة', 'قبل ما تسأل', 'Good to know'], ['faq_title', 'عنوان الأسئلة', 'أسئلة شائعة', 'FAQ'],
+  ['started', 'بعد بدء الحفل', 'بدأ الحفل 🎉 نورتونا', 'The celebration has begun 🎉'], ['ended', 'بعد انتهاء الحفل', 'شكرًا لمشاركتنا أجمل ليلة 🤍', 'Thank you for celebrating with us 🤍']
 ];
-let media = {}, dirty = false;
+const SECTION_NAMES = { story: 'جملة الـ POV', couple: 'صور العروسين', event: 'تفاصيل الحفل والخريطة', program: 'برنامج الحفل', rsvp: 'تأكيد الحضور', messages: 'دفتر التهاني', photos: 'رفع الصور والمعرض', faq: 'الأسئلة الشائعة' };
+const ALL_FIELDS = PANELS.flatMap((p) => p[3].flatMap((g) => g[1])).filter((f) => f.k);
+
+let media = {}, couple = [], dirty = false, panel = 'info', secOrder = [], secHidden = new Set();
+function fieldHtml(f) {
+  const v = S[f.k] ?? '';
+  const dir = f.dir ? `dir="${f.dir}"` : '';
+  if (f.type === 'switch') return `<label class="switch wide"><div>${f.label}${f.hint ? `<small>${f.hint}</small>` : ''}</div><input type="checkbox" name="${f.k}" ${v ? 'checked' : ''}></label>`;
+  let ctl;
+  if (f.type === 'area') ctl = `<textarea name="${f.k}" rows="${f.rows || 2}" ${dir}>${esc(v)}</textarea>`;
+  else if (f.type === 'select') ctl = `<select name="${f.k}">${f.options.map(([o, l]) => `<option value="${o}" ${o === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  else if (f.type === 'color') ctl = `<div class="color-row"><input type="color" name="${f.k}" value="${esc(v)}"><code>${esc(v)}</code></div>`;
+  else ctl = `<input name="${f.k}" type="${f.type || 'text'}" value="${esc(v)}" ${dir} ${f.type === 'number' ? 'min="1" max="20"' : ''}>`;
+  return `<label class="f ${f.type === 'area' ? 'wide' : ''}"><span>${f.label}</span>${ctl}${f.hint ? `<small>${f.hint}</small>` : ''}</label>`;
+}
+function customHtml(c) {
+  if (c === 'hero') return `<div class="hero-prev wide"><img id="heroPrev" alt="">
+      <div class="row" style="justify-content:flex-start;margin:0"><label class="btn"><i class="fa-solid fa-upload"></i> رفع صورة<input type="file" id="heroFile" accept="image/*" hidden></label>
+      <button type="button" class="btn danger" id="heroRemove">إزالة</button></div><small class="muted">لو مفيش صورة، الغلاف بيبقى خلفية داكنة أنيقة.</small></div>`;
+  if (c === 'sections') return `<ul class="sec-list wide" id="secList"></ul>`;
+  if (c === 'couple') return `<div class="wide"><div class="couple-admin" id="coupleAdmin"></div>
+      <label class="btn" style="margin-top:10px"><i class="fa-solid fa-images"></i> إضافة صور<input type="file" id="coupleFile" accept="image/*" multiple hidden></label>
+      <small class="muted" style="display:block;margin-top:6px">بتظهر في قسم «حكايتنا بالصور» — رتّبها بالأسهم.</small></div>`;
+  if (c === 'labels') return `<div class="labels wide">${LABELS.map(([k, d, ar, en]) => `<div class="lab-row"><b>${d}</b>
+      <input data-lab="ar" data-k="${k}" placeholder="${esc(ar)}" value="${esc(S.labelsAr?.[k] || '')}">
+      <input data-lab="en" data-k="${k}" placeholder="${esc(en)}" value="${esc(S.labelsEn?.[k] || '')}" dir="ltr"></div>`).join('')}</div>`;
+  return '';
+}
 function renderSettings() {
   if (dirty) return; // متكتبش فوق تعديلات لسه متحفظتش
-  $('#settingsForm').innerHTML = SCHEMA.map(([title, fields]) => `<fieldset><legend>${title}</legend><div class="fgrid">${fields.map(([k, label, dir, type, hint]) => `
-      <label class="f ${type === 'area' ? 'wide' : ''}"><span>${label}</span>
- ${type === 'area' ? `<textarea name="${k}" rows="${k.startsWith('program') ? 6 : 2}" ${dir ? `dir="${dir}"` : ''}>${esc(S[k])}</textarea>`
-        : `<input name="${k}" type="${type || 'text'}" value="${esc(S[k])}" ${dir ? `dir="${dir}"` : ''}>`}
-      ${hint ? `<small>${hint}</small>` : ''}</label>`).join('')}</div></fieldset>`).join('')
-    + `<fieldset><legend>التحكم</legend>${SWITCHES.map(([k, l, h]) => `<label class="switch"><div>${l}${h ? `<small>${h}</small>` : ''}</div><input type="checkbox" name="${k}" ${S[k] ? 'checked' : ''}></label>`).join('')}</fieldset>`
-    + `<fieldset><legend>صورة الغلاف (اختياري)</legend><div class="hero-prev"><img id="heroPrev" alt="">
-        <div class="row" style="justify-content:flex-start;margin:0"><label class="btn"><i class="fa-solid fa-upload"></i> رفع صورة<input type="file" id="heroFile" accept="image/*" hidden></label>
-        <button type="button" class="btn danger" id="heroRemove">إزالة</button></div></div>
-        <p class="muted" style="font-size:.82rem;margin-top:8px">لو مفيش صورة، الغلاف بيبقى خلفية داكنة أنيقة.</p></fieldset>`;
-  renderHeroPreview();
+  const all = ['story', 'couple', 'event', 'program', 'rsvp', 'messages', 'photos', 'faq'];
+  secOrder = [...(S.sectionOrder || []), ...all].filter((v, i, a) => a.indexOf(v) === i && all.includes(v));
+  secHidden = new Set(S.sectionHidden || []);
+  $('#settingsForm').innerHTML = `<nav class="subnav">${PANELS.map(([id, t, ic]) => `<button type="button" data-panel="${id}" class="${id === panel ? 'on' : ''}"><i class="${ic}"></i> ${t}</button>`).join('')}</nav>`
+    + PANELS.map(([id, , , groups]) => `<div class="panel ${id === panel ? 'on' : ''}" data-panel="${id}">${groups.map(([title, fields]) =>
+      `<fieldset><legend>${title}</legend><div class="fgrid">${fields.map((f) => (f.custom ? customHtml(f.custom) : fieldHtml(f))).join('')}</div></fieldset>`).join('')}</div>`).join('');
+  renderHeroPreview(); renderSecList(); renderCoupleAdmin();
   $('#heroFile').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
-    try { toast('جاري الرفع…'); const v = await makeImageVariants(f, 1800); await api.saveMedia({ hero: v.full }); toast('اتحفظت صورة الغلاف'); }
-    catch (err) { fail(err); }
+    try { toast('جاري الرفع…'); const v = await makeImageVariants(f, 1800); await api.saveMedia({ hero: v.full }); toast('اتحفظت صورة الغلاف ✓'); } catch (err) { fail(err); }
   });
   $('#heroRemove').addEventListener('click', async () => { try { await api.saveMedia({ hero: '' }); toast('اتشالت'); } catch (err) { fail(err); } });
+  $('#coupleFile').addEventListener('change', async (e) => {
+    const files = [...e.target.files]; e.target.value = '';
+    for (const [i, f] of files.entries()) { toast(`جاري رفع ${i + 1}/${files.length}…`); try { await api.addCouple(f); } catch (err) { fail(err); break; } }
+    toast('اتضافت الصور ✓');
+  });
 }
 function renderHeroPreview() {
   const img = $('#heroPrev'); if (!img) return;
   img.src = media.hero || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg"/%3E';
   img.style.background = media.hero ? '' : 'radial-gradient(#3a2f25,#1c1814)';
 }
+function renderSecList() {
+  const ul = $('#secList'); if (!ul) return;
+  ul.innerHTML = secOrder.map((id, i) => `<li class="${secHidden.has(id) ? 'off' : ''}"><span class="grip">${i + 1}</span><b>${SECTION_NAMES[id]}</b>
+    <button type="button" class="icon" data-mv="-1" data-id="${id}" ${i ? '' : 'disabled'}><i class="fa-solid fa-arrow-up"></i></button>
+    <button type="button" class="icon" data-mv="1" data-id="${id}" ${i < secOrder.length - 1 ? '' : 'disabled'}><i class="fa-solid fa-arrow-down"></i></button>
+    <label class="switch mini"><input type="checkbox" data-show="${id}" ${secHidden.has(id) ? '' : 'checked'}></label></li>`).join('');
+}
+function renderCoupleAdmin() {
+  const box = $('#coupleAdmin'); if (!box) return;
+  box.innerHTML = couple.length ? couple.map((c, i) => `<div class="c-item"><img src="${esc(c.img)}" alt="">
+    <div class="c-tools"><button type="button" class="icon" data-cmv="-1" data-i="${i}" ${i ? '' : 'disabled'}><i class="fa-solid fa-arrow-right"></i></button>
+    <button type="button" class="icon del" data-cdel="${c.id}"><i class="fa-regular fa-trash-can"></i></button>
+    <button type="button" class="icon" data-cmv="1" data-i="${i}" ${i < couple.length - 1 ? '' : 'disabled'}><i class="fa-solid fa-arrow-left"></i></button></div></div>`).join('')
+    : '<p class="muted">لسه مفيش صور — القسم مش هيظهر لحد ما تضيف.</p>';
+}
+$('#settingsForm').addEventListener('click', async (e) => {
+  const pb = e.target.closest('[data-panel]');
+  if (pb && pb.tagName === 'BUTTON') {
+    panel = pb.dataset.panel;
+    $$('#settingsForm [data-panel]').forEach((x) => x.classList.toggle('on', x.dataset.panel === panel));
+    return;
+  }
+  const mv = e.target.closest('[data-mv]');
+  if (mv) {
+    const i = secOrder.indexOf(mv.dataset.id), j = i + +mv.dataset.mv;
+    [secOrder[i], secOrder[j]] = [secOrder[j], secOrder[i]]; dirty = true; renderSecList(); return;
+  }
+  const cm = e.target.closest('[data-cmv]');
+  if (cm) {
+    const i = +cm.dataset.i, j = i + +cm.dataset.cmv;
+    try { await Promise.all([api.updateCouple(couple[i].id, { order: couple[j].order }), api.updateCouple(couple[j].id, { order: couple[i].order })]); } catch (err) { fail(err); }
+    return;
+  }
+  const cd = e.target.closest('[data-cdel]');
+  if (cd && confirm('حذف الصورة؟')) { try { await api.deleteCouple(cd.dataset.cdel); toast('اتحذفت'); } catch (err) { fail(err); } }
+});
+$('#settingsForm').addEventListener('change', (e) => {
+  if (e.target.dataset.show) { e.target.checked ? secHidden.delete(e.target.dataset.show) : secHidden.add(e.target.dataset.show); renderSecList(); }
+  if (e.target.type === 'color') { e.target.nextElementSibling.textContent = e.target.value; const th = $('#settingsForm [name=theme]'); if (th) th.value = 'custom'; }
+  if (e.target.name === 'theme' && e.target.value !== 'custom') {
+    const T = { champagne: ['#c9a86a', '#1c1814', '#f8f3eb'], rose: ['#d4a5a0', '#2a1c1f', '#fbf3f1'], emerald: ['#b9a26a', '#0f2a24', '#f3f1ea'], navy: ['#c8b07a', '#121a2c', '#f4f2ee'], noir: ['#d9d9d9', '#0e0e0e', '#f5f5f3'] }[e.target.value];
+    ['colorGold', 'colorInk', 'colorIvory'].forEach((k, i) => { const el = $(`#settingsForm [name=${k}]`); el.value = T[i]; el.nextElementSibling.textContent = T[i]; });
+  }
+  if (e.target.type !== 'file') dirty = true;
+});
 $('#settingsForm').addEventListener('input', (e) => { if (e.target.type !== 'file') dirty = true; });
 $('#settingsForm').addEventListener('submit', (e) => { e.preventDefault(); save(); });
 $('#saveSettings').addEventListener('click', save);
+$('#previewSite').addEventListener('click', () => window.open('index.html', '_blank'));
 async function save() {
   const f = $('#settingsForm'), out = {};
-  SCHEMA.flatMap((g) => g[1]).forEach(([k]) => { out[k] = f.elements[k].value.trim(); });
-  SWITCHES.forEach(([k]) => { out[k] = f.elements[k].checked; });
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(out.eventDate)) return toast('اكتب تاريخ ووقت الحفل', true);
+  ALL_FIELDS.forEach((fd) => {
+    const el = f.elements[fd.k]; if (!el) return;
+    out[fd.k] = fd.type === 'switch' ? el.checked : fd.type === 'number' ? Math.max(1, Math.min(20, +el.value || 10)) : el.value.trim();
+  });
+  out.sectionOrder = secOrder; out.sectionHidden = [...secHidden];
+  out.labelsAr = {}; out.labelsEn = {};
+  $$('[data-lab]', f).forEach((i) => { if (i.value.trim()) out[i.dataset.lab === 'ar' ? 'labelsAr' : 'labelsEn'][i.dataset.k] = i.value.trim(); });
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(out.eventDate)) { panel = 'info'; return toast('اكتب تاريخ ووقت الحفل', true); }
   out.instagram = out.instagram.replace(/^@/, '');
   const btn = $('#saveSettings'); btn.disabled = true;
-  try { await api.saveSettings(out); dirty = false; toast('اتحفظت الإعدادات ✓ والموقع اتحدّث'); } catch (err) { fail(err); }
+  try { await api.saveSettings(out); dirty = false; renderSettings(); toast('اتحفظت ✓ والموقع اتحدّث فورًا'); } catch (err) { fail(err); }
   btn.disabled = false;
 }
 window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
@@ -348,20 +461,49 @@ function renderShare() {
     $('#waText').value = `بكل الحب ندعوكم لحضور خطوبة ${S.groomAr} و ${S.brideAr} 🤍\n📅 ${d}\n📍 ${S.venueAr} — ${S.addressAr}\n\nأكّد حضورك واكتب تهنئتك من هنا:\n${site}`;
   }
 }
-// روابط دعوة شخصية: كل ضيف يفتح الدعوة باسمه
-$('#inviteNames').addEventListener('input', renderInvites);
+// قائمة الضيوف: لينك شخصي لكل ضيف + حالة رده (محفوظة في الإعدادات)
+const norm = (x) => String(x || '').trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ');
+let guestsEdited = false;
+$('#inviteNames').addEventListener('input', () => { guestsEdited = true; renderInvites(); });
+$('#saveGuests').addEventListener('click', async () => {
+  try { await api.saveSettings({ guestList: $('#inviteNames').value.trim() }); guestsEdited = false; toast('اتحفظت قائمة الضيوف ✓'); } catch (err) { fail(err); }
+});
 function renderInvites() {
-  const names = $('#inviteNames').value.split('\n').map((n) => n.trim()).filter(Boolean).slice(0, 200);
+  if (!guestsEdited && document.activeElement !== $('#inviteNames')) $('#inviteNames').value = S.guestList || '';
+  const names = $('#inviteNames').value.split('\n').map((n) => n.trim()).filter(Boolean).slice(0, 500);
+  const byName = new Map(rsvps.map((r) => [norm(r.name), r]));
+  let yes = 0, no = 0;
   $('#inviteList').innerHTML = names.map((n) => {
+    const r = byName.get(norm(n));
+    if (r) r.attending ? yes++ : no++;
+    const st = r ? `<span class="pill ${r.attending ? 'yes' : 'no'}">${r.attending ? `حاضر (${r.guests || 1})` : 'معتذر'}</span>` : '<span class="pill wait">لم يرد</span>';
     const url = siteURL() + '?to=' + encodeURIComponent(n);
     const msg = encodeURIComponent(`${n}، بكل الحب ندعوك لحضور خطوبة ${S.groomAr} و ${S.brideAr} 🤍\n${url}`);
-    return `<li><b>${esc(n)}</b><span class="mono-url">${esc(url)}</span>
+    return `<li><b>${esc(n)}</b>${st}<span class="mono-url">${esc(url)}</span>
       <a class="icon" href="https://wa.me/?text=${msg}" target="_blank" title="واتساب"><i class="fa-brands fa-whatsapp"></i></a>
       <button class="icon" data-url="${esc(url)}" title="نسخ"><i class="fa-regular fa-copy"></i></button></li>`;
   }).join('');
+  $('#inviteStats').textContent = names.length ? `${names.length} ضيف · ${yes} حاضر · ${no} معتذر · ${names.length - yes - no} لم يرد` : '';
 }
 $('#inviteList').addEventListener('click', (e) => {
   const b = e.target.closest('[data-url]'); if (b) navigator.clipboard?.writeText(b.dataset.url).then(() => toast('اتنسخ ✓'));
+});
+
+// طباعة دفتر التهاني كتذكار
+$('#printBook').addEventListener('click', () => {
+  const list = messages.filter((m) => m.approved).slice().reverse();
+  const w = window.open('', '_blank');
+  w.document.write(`<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>دفتر التهاني</title>
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa&family=Cormorant+Garamond:ital@1&family=IBM+Plex+Sans+Arabic&display=swap" rel="stylesheet">
+    <style>@page{size:A4;margin:16mm}body{font-family:'IBM Plex Sans Arabic';color:#1c1814}
+    .cover{height:240mm;display:grid;place-content:center;text-align:center;page-break-after:always}
+    .cover .n{font-family:'Cormorant Garamond';font-style:italic;font-size:54pt;color:#a5834a}.cover h1{font-family:'Aref Ruqaa';font-weight:400;font-size:30pt;margin:6mm 0}
+    .grid{columns:2;column-gap:8mm}.m{break-inside:avoid;border:1px solid #e3d6bf;border-radius:4mm;padding:5mm;margin-bottom:6mm}
+    .m p{white-space:pre-wrap;margin:0 0 3mm;line-height:1.8}.m img{width:100%;border-radius:2mm}.m b{color:#a5834a}.m small{color:#888}</style></head><body>
+    <div class="cover"><div class="n">${esc(S.groomEn)} &amp; ${esc(S.brideEn)}</div><h1>دفتر التهاني</h1><p>${list.length} تهنئة من أحبابنا 🤍</p></div>
+    <div class="grid">${list.map((m) => `<div class="m">${m.type === 'drawing' ? `<img src="${esc(m.drawing)}">` : `<p>${esc(m.text)}</p>`}<b>${esc(m.name)}</b> ${m.relation ? `<small>· ${esc(m.relation)}</small>` : ''}</div>`).join('')}</div>
+    <script>window.onload=()=>setTimeout(()=>print(),600)<\/script></body></html>`);
+  w.document.close();
 });
 $('#waText').addEventListener('input', (e) => { e.target.dataset.edited = '1'; });
 $('#waSend').addEventListener('click', () => window.open(`https://wa.me/?text=${encodeURIComponent($('#waText').value)}`, '_blank'));

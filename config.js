@@ -44,5 +44,38 @@ export const DEFAULT_SETTINGS = {
   rsvpOpen: true,
   messagesOpen: true,
   uploadsOpen: true,
-  moderation: false
+  moderation: false,
+
+  // ---- المظهر ----
+  theme: "champagne",          // champagne | rose | emerald | navy | custom
+  colorGold: "#c9a86a",
+  colorInk: "#1c1814",
+  colorIvory: "#f8f3eb",
+  fontAr: "Aref Ruqaa",
+  introOn: true,
+  sparklesOn: true,
+  floralOn: true,
+  shimmerOn: true,
+
+  // ---- الأقسام (الترتيب + المخفي) ----
+  sectionOrder: ["story", "couple", "event", "program", "rsvp", "messages", "photos", "faq"],
+  sectionHidden: [],
+
+  // ---- محتوى إضافي ----
+  faqAr: "هل في مكان لركن العربيات؟ | أيوه، في جراج قدام القاعة\nالأطفال مسموح؟ | أكيد، نورونا 🤍",
+  faqEn: "Is there parking? | Yes, right in front of the venue\nAre kids welcome? | Of course 🤍",
+  announcementAr: "",
+  announcementEn: "",
+  musicUrl: "",
+  contactWhatsapp: "",
+
+  // ---- تأكيد الحضور ----
+  maxGuests: 10,
+  phoneRequired: false,
+  rsvpDeadline: "",
+
+  // ---- قائمة الضيوف ونصوص مخصّصة ----
+  guestList: "",
+  labelsAr: {},
+  labelsEn: {}
 };
