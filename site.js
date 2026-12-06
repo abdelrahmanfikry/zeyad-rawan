@@ -1,4 +1,4 @@
-import { api, DEMO } from './api.js?v=4';
+import { api, DEMO } from './api.js?v=5';
 
 // ============================================================
 //  الترجمة (عربي / إنجليزي)
@@ -31,7 +31,8 @@ const T = {
     intro_sub: 'يتشرفان بدعوتكم لحفل خطوبتهما', intro_hint: 'اضغط على الختم لفتح الدعوة', dear: 'إلى {name} العزيز', dear_hero: 'أهلًا {name} 🤍',
     prog_kicker: 'ليلتنا', prog_title: 'برنامج الحفل',
     couple_kicker: 'لحظاتنا', couple_title: 'حكايتنا بالصور', faq_kicker: 'قبل ما تسأل', faq_title: 'أسئلة شائعة',
-    err_phone: 'من فضلك اكتب رقم الموبايل', deadline: 'آخر موعد لتأكيد الحضور: {d}'
+    err_phone: 'من فضلك اكتب رقم الموبايل', deadline: 'آخر موعد لتأكيد الحضور: {d}',
+    nav_seating: 'ترابيزتك', seat_kicker: 'مكانك محجوز', seat_title: 'ابحث عن ترابيزتك', seat_ph: 'اكتب اسمك…', seat_none: 'مش لاقيين الاسم ده — اسأل فريق الاستقبال 🤍', seat_table: 'ترابيزة'
   },
   en: {
     demo: 'Demo mode — data is saved on this device until Firebase is connected',
@@ -60,7 +61,8 @@ const T = {
     intro_sub: 'request the pleasure of your company', intro_hint: 'Tap the seal to open your invitation', dear: 'Dear {name}', dear_hero: 'Welcome, {name} 🤍',
     prog_kicker: 'Our night', prog_title: 'The Programme',
     couple_kicker: 'Our moments', couple_title: 'Our Story in Photos', faq_kicker: 'Good to know', faq_title: 'FAQ',
-    err_phone: 'Please enter your phone number', deadline: 'Kindly reply by {d}'
+    err_phone: 'Please enter your phone number', deadline: 'Kindly reply by {d}',
+    nav_seating: 'Your table', seat_kicker: 'A seat saved for you', seat_title: 'Find Your Table', seat_ph: 'Type your name…', seat_none: "We couldn't find that name — please ask our hosts 🤍", seat_table: 'Table'
   }
 };
 
@@ -140,9 +142,15 @@ function applyTheme() {
 const NAV_FOR = { event: 'event', rsvp: 'rsvp', messages: 'messages', photos: 'photos' };
 function applySections() {
   const footer = $('.footer');
-  const order = [...(S.sectionOrder || []), 'story', 'couple', 'event', 'program', 'rsvp', 'messages', 'photos', 'faq']
+  let order = [...(S.sectionOrder || []), 'story', 'couple', 'event', 'program', 'rsvp', 'seating', 'messages', 'photos', 'faq']
     .filter((v, i, a) => a.indexOf(v) === i);
   const hidden = new Set(S.sectionHidden || []);
+  // وضع يوم الحفل: الصور والتهاني والترابيزة فوق، والحضور بيختفي
+  if (isEventDay()) {
+    order = ['photos', 'seating', 'messages', ...order.filter((x) => !['photos', 'seating', 'messages'].includes(x))];
+    hidden.add('rsvp');
+  }
+  document.body.classList.toggle('event-day', isEventDay());
   order.forEach((id) => { const el = document.getElementById(id); if (el) footer.before(el); });
   order.forEach((id) => {
     const el = document.getElementById(id); if (!el) return;
@@ -152,10 +160,41 @@ function applySections() {
   $$('section[id]').forEach((sec) => { sec.style.display = sec.classList.contains('admin-off') ? 'none' : ''; });
 }
 
+function isEventDay() {
+  const ev = eventTime();
+  return S.eventDayMode !== false && !!ev && Date.now() > ev - 2 * 3600e3;
+}
+
+// ---------------- الترابيزات ----------------
+const normName = (x) => String(x || '').trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ًٌٍَُِّْـ]/g, '').replace(/\s+/g, ' ');
+let seats = [];
+function renderSeating() {
+  seats = (S.seatingList || '').split('\n').map((l) => l.split('|').map((x) => x.trim())).filter((l) => l[0] && l[1]);
+  $('#seating').hidden = !seats.length;
+  searchSeat();
+}
+function searchSeat() {
+  const q = normName($('#seatInput').value);
+  const box = $('#seatResults');
+  if (q.length < 2) { box.replaceChildren(); return; }
+  const hits = seats.filter(([n]) => normName(n).includes(q)).slice(0, 6);
+  if (!hits.length) { box.innerHTML = `<p class="seat-none"></p>`; box.firstChild.textContent = t('seat_none'); return; }
+  box.replaceChildren(...hits.map(([n, tb]) => {
+    const card = document.createElement('div'); card.className = 'seat-card';
+    const nm = document.createElement('span'); nm.textContent = n;
+    const num = document.createElement('div'); num.className = 'seat-num';
+    const small = document.createElement('small'); small.textContent = t('seat_table');
+    const b = document.createElement('b'); b.textContent = tb.replace(/^(ترابيزة|طاولة|table)\s*/i, '');
+    num.append(small, b); card.append(nm, num); return card;
+  }));
+}
+$('#seatInput').addEventListener('input', searchSeat);
+
 function render() {
   applyTheme();
   applySections();
   renderExtras();
+  renderSeating();
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   $('#langBtn').textContent = lang === 'ar' ? 'EN' : 'ع';
@@ -303,6 +342,8 @@ function tick() {
   set('#cdS', pad(Math.floor((d % 6e4) / 1e3)));
 }
 setInterval(tick, 1000);
+let lastDay = null;
+setInterval(() => { if (S.eventDate && isEventDay() !== lastDay) { lastDay = isEventDay(); render(); } }, 60000);
 
 // ---------------- ملف التقويم .ics ----------------
 $('#icsBtn').addEventListener('click', () => {
@@ -417,7 +458,7 @@ $('#emojiRow').addEventListener('click', (e) => {
 $('#msgText').addEventListener('input', (e) => { $('#msgCount').textContent = e.target.value.length; });
 $('#msgName').value = localStorage.getItem('zr_name') || GUEST;
 $('#uploaderName').value = localStorage.getItem('zr_name') || GUEST;
-if (GUEST) rsvpForm.name.value = GUEST;
+if (GUEST) { rsvpForm.name.value = GUEST; $('#seatInput').value = GUEST; }
 
 $('#msgSend').addEventListener('click', async () => {
   const name = $('#msgName').value.trim();

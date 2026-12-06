@@ -431,3 +431,21 @@ body.has-announce .nav { top: 38px; }
 /* RSVP deadline note */
 .rsvp-deadline { text-align: center; color: var(--gold); font-size: .9rem; margin: -26px 0 24px; }
 .intro.wait { opacity: 0; pointer-events: none; }
+
+/* Seating */
+.seat-box { background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: clamp(18px, 3vw, 28px); box-shadow: var(--shadow); }
+.seat-search { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 18px; background: #fff; transition: .2s; }
+.seat-search:focus-within { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(var(--gold-rgb), .18); }
+.seat-search i { color: var(--gold-deep); }
+.seat-search input { flex: 1; border: 0; outline: 0; padding: 12px 0; font-size: 1.05rem; background: transparent; }
+.seat-results { display: grid; gap: 10px; margin-top: 14px; }
+.seat-results:empty { margin: 0; }
+.seat-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(var(--gold-rgb), .14), rgba(var(--gold-rgb), .04)); border: 1px solid rgba(var(--gold-rgb), .35); animation: fade .35s var(--ease); }
+.seat-card span { font-weight: 500; font-size: 1.05rem; }
+.seat-num { text-align: center; min-width: 74px; padding: 6px 10px; border-radius: 14px; background: var(--ink); color: var(--gold); }
+.seat-num small { display: block; font-size: .7rem; opacity: .7; color: var(--ivory); }
+.seat-num b { font-family: var(--f-en); font-size: 1.8rem; line-height: 1.1; }
+.seat-none { color: var(--muted); text-align: center; padding: 8px; }
+/* يوم الحفل */
+body.event-day #countdown, body.event-day .hero-cta .btn-gold { display: none; }

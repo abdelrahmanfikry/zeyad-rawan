@@ -1,4 +1,4 @@
-import { api, DEMO, makeImageVariants } from './api.js?v=4';
+import { api, DEMO, makeImageVariants } from './api.js?v=5';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -301,6 +301,7 @@ const PANELS = [
     ['ترتيب وإظهار الأقسام', [{ custom: 'sections' }]],
     ['صور العروسين', [{ custom: 'couple' }]],
     ['برنامج الحفل', [F('programAr', 'البرنامج (عربي) — كل سطر: الوقت | الفقرة', { type: 'area', rows: 6, hint: 'مثال: 20:00 | دخول العروسين' }), F('programEn', 'Programme (English)', { type: 'area', rows: 6, dir: 'ltr' })]],
+    ['الترابيزات (ابحث عن ترابيزتك)', [F('seatingList', 'كل سطر: اسم الضيف | رقم الترابيزة', { type: 'area', rows: 6, hint: 'مثال: أحمد علي | 5 — الضيف يكتب اسمه في الموقع ويعرف ترابيزته. سيبه فاضي لإخفاء القسم' })]],
     ['الأسئلة الشائعة', [F('faqAr', 'كل سطر: السؤال | الإجابة', { type: 'area', rows: 5 }), F('faqEn', 'Question | Answer', { type: 'area', rows: 5, dir: 'ltr' })]],
     ['شريط إعلان أعلى الموقع', [F('announcementAr', 'الإعلان (عربي)', { hint: 'مثال: تم تغيير مكان الحفل — سيبه فاضي لإخفائه' }), F('announcementEn', 'Announcement (English)', { dir: 'ltr' })]]
   ]],
@@ -308,7 +309,9 @@ const PANELS = [
     ['الاستقبال', [F('rsvpOpen', 'استقبال تأكيدات الحضور', { type: 'switch' }), F('messagesOpen', 'استقبال التهاني', { type: 'switch' }), F('uploadsOpen', 'استقبال رفع الصور', { type: 'switch' }),
       F('moderation', 'مراجعة قبل النشر', { type: 'switch', hint: 'أي تهنئة أو صورة جديدة متظهرش غير بعد موافقتك' })]],
     ['تأكيد الحضور', [F('rsvpDeadline', 'آخر موعد للرد (اختياري)', { type: 'datetime-local', hint: 'بعده الفورم بيقفل لوحده' }), F('maxGuests', 'أقصى عدد أفراد للرد الواحد', { type: 'number' }),
-      F('phoneRequired', 'رقم الموبايل إجباري', { type: 'switch' })]]
+      F('phoneRequired', 'رقم الموبايل إجباري', { type: 'switch' })]],
+    ['يوم الحفل', [F('eventDayMode', 'وضع يوم الحفل التلقائي', { type: 'switch', hint: 'قبل الحفل بساعتين: رفع الصور والترابيزات والتهاني بيطلعوا أول الموقع، وتأكيد الحضور والعدّاد بيختفوا' })]],
+    ['نسخة احتياطية', [{ custom: 'backup' }]]
   ]],
   ['labels', 'نصوص الموقع', 'fa-solid fa-font', [['كل العناوين والأزرار — سيب الخانة فاضية علشان يفضل النص الافتراضي', [{ custom: 'labels' }]]]]
 ];
@@ -327,7 +330,7 @@ const LABELS = [
   ['faq_kicker', 'فوق الأسئلة', 'قبل ما تسأل', 'Good to know'], ['faq_title', 'عنوان الأسئلة', 'أسئلة شائعة', 'FAQ'],
   ['started', 'بعد بدء الحفل', 'بدأ الحفل 🎉 نورتونا', 'The celebration has begun 🎉'], ['ended', 'بعد انتهاء الحفل', 'شكرًا لمشاركتنا أجمل ليلة 🤍', 'Thank you for celebrating with us 🤍']
 ];
-const SECTION_NAMES = { story: 'جملة الـ POV', couple: 'صور العروسين', event: 'تفاصيل الحفل والخريطة', program: 'برنامج الحفل', rsvp: 'تأكيد الحضور', messages: 'دفتر التهاني', photos: 'رفع الصور والمعرض', faq: 'الأسئلة الشائعة' };
+const SECTION_NAMES = { story: 'جملة الـ POV', couple: 'صور العروسين', event: 'تفاصيل الحفل والخريطة', program: 'برنامج الحفل', rsvp: 'تأكيد الحضور', messages: 'دفتر التهاني', photos: 'رفع الصور والمعرض', faq: 'الأسئلة الشائعة', seating: 'ابحث عن ترابيزتك' };
 const ALL_FIELDS = PANELS.flatMap((p) => p[3].flatMap((g) => g[1])).filter((f) => f.k);
 
 let media = {}, couple = [], dirty = false, panel = 'info', secOrder = [], secHidden = new Set();
@@ -350,6 +353,10 @@ function customHtml(c) {
   if (c === 'couple') return `<div class="wide"><div class="couple-admin" id="coupleAdmin"></div>
       <label class="btn" style="margin-top:10px"><i class="fa-solid fa-images"></i> إضافة صور<input type="file" id="coupleFile" accept="image/*" multiple hidden></label>
       <small class="muted" style="display:block;margin-top:6px">بتظهر في قسم «حكايتنا بالصور» — رتّبها بالأسهم.</small></div>`;
+  if (c === 'backup') return `<div class="wide row" style="justify-content:flex-start;margin:0">
+      <button type="button" class="btn" id="backupDl"><i class="fa-solid fa-download"></i> تحميل نسخة من الإعدادات</button>
+      <label class="btn"><i class="fa-solid fa-upload"></i> استرجاع من ملف<input type="file" id="backupUp" accept="application/json" hidden></label>
+      <small class="muted" style="width:100%">الملف فيه كل الإعدادات والنصوص وقائمة الضيوف — مفيد قبل أي تعديل كبير.</small></div>`;
   if (c === 'labels') return `<div class="labels wide">${LABELS.map(([k, d, ar, en]) => `<div class="lab-row"><b>${d}</b>
       <input data-lab="ar" data-k="${k}" placeholder="${esc(ar)}" value="${esc(S.labelsAr?.[k] || '')}">
       <input data-lab="en" data-k="${k}" placeholder="${esc(en)}" value="${esc(S.labelsEn?.[k] || '')}" dir="ltr"></div>`).join('')}</div>`;
@@ -357,7 +364,7 @@ function customHtml(c) {
 }
 function renderSettings() {
   if (dirty) return; // متكتبش فوق تعديلات لسه متحفظتش
-  const all = ['story', 'couple', 'event', 'program', 'rsvp', 'messages', 'photos', 'faq'];
+  const all = ['story', 'couple', 'event', 'program', 'rsvp', 'seating', 'messages', 'photos', 'faq'];
   secOrder = [...(S.sectionOrder || []), ...all].filter((v, i, a) => a.indexOf(v) === i && all.includes(v));
   secHidden = new Set(S.sectionHidden || []);
   $('#settingsForm').innerHTML = `<nav class="subnav">${PANELS.map(([id, t, ic]) => `<button type="button" data-panel="${id}" class="${id === panel ? 'on' : ''}"><i class="${ic}"></i> ${t}</button>`).join('')}</nav>`
@@ -369,6 +376,18 @@ function renderSettings() {
     try { toast('جاري الرفع…'); const v = await makeImageVariants(f, 1800); await api.saveMedia({ hero: v.full }); toast('اتحفظت صورة الغلاف ✓'); } catch (err) { fail(err); }
   });
   $('#heroRemove').addEventListener('click', async () => { try { await api.saveMedia({ hero: '' }); toast('اتشالت'); } catch (err) { fail(err); } });
+  $('#backupDl').addEventListener('click', () => {
+    download(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }), `settings-backup-${new Date().toISOString().slice(0, 10)}.json`);
+  });
+  $('#backupUp').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (typeof data !== 'object' || !data.eventDate) throw new Error('ملف مش صالح');
+      if (!confirm('استرجاع الإعدادات من الملف ده؟ هيستبدل الإعدادات الحالية.')) return;
+      await api.saveSettings(data); dirty = false; toast('اترجعت الإعدادات ✓');
+    } catch (err) { fail(err); }
+  });
   $('#coupleFile').addEventListener('change', async (e) => {
     const files = [...e.target.files]; e.target.value = '';
     for (const [i, f] of files.entries()) { toast(`جاري رفع ${i + 1}/${files.length}…`); try { await api.addCouple(f); } catch (err) { fail(err); break; } }
@@ -487,6 +506,15 @@ function renderInvites() {
 }
 $('#inviteList').addEventListener('click', (e) => {
   const b = e.target.closest('[data-url]'); if (b) navigator.clipboard?.writeText(b.dataset.url).then(() => toast('اتنسخ ✓'));
+});
+
+// تصدير التهاني Excel
+$('#msgCsv').addEventListener('click', () => {
+  const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = [['الاسم', 'صلة القرابة', 'النوع', 'التهنئة', 'إعجاب', 'ظاهرة', 'الوقت'],
+    ...messages.map((m) => [m.name, m.relation, m.type === 'drawing' ? 'بخط اليد' : 'نص', m.type === 'drawing' ? '(صورة)' : m.text, m.likes || 0, m.approved ? 'نعم' : 'لا', m.createdAt ? new Date(m.createdAt).toLocaleString('ar-EG') : ''])]
+    .map((l) => l.map(cell).join(','));
+  download(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), 'messages.csv');
 });
 
 // طباعة دفتر التهاني كتذكار

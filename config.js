@@ -58,7 +58,7 @@ export const DEFAULT_SETTINGS = {
   shimmerOn: true,
 
   // ---- الأقسام (الترتيب + المخفي) ----
-  sectionOrder: ["story", "couple", "event", "program", "rsvp", "messages", "photos", "faq"],
+  sectionOrder: ["story", "couple", "event", "program", "rsvp", "seating", "messages", "photos", "faq"],
   sectionHidden: [],
 
   // ---- محتوى إضافي ----
@@ -73,6 +73,12 @@ export const DEFAULT_SETTINGS = {
   maxGuests: 10,
   phoneRequired: false,
   rsvpDeadline: "",
+
+  // ---- الترابيزات: كل سطر "الاسم | رقم الترابيزة" ----
+  seatingList: "",
+
+  // ---- وضع يوم الحفل: من قبل الحفل بساعتين، الصور والتهاني تطلع فوق والحضور يختفي ----
+  eventDayMode: true,
 
   // ---- قائمة الضيوف ونصوص مخصّصة ----
   guestList: "",
